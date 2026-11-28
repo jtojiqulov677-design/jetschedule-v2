@@ -29,42 +29,9 @@ interface StudentAttendance {
   status: AttendanceStatus | null;
 }
 
-// Mock students for the selected class (1A uz)
-const MOCK_STUDENTS: StudentAttendance[] = [
-  { id: '1', name: 'Abdullayev Nodir', status: 'present' },
-  { id: '2', name: 'Ahmedova Nilufar', status: 'present' },
-  { id: '3', name: 'Aliyev Sardor', status: 'absent' },
-  { id: '4', name: 'Baxtiyorov Sherzod', status: 'present' },
-  { id: '5', name: 'Ergasheva Madina', status: 'present' },
-  { id: '6', name: 'Fayzullayev Otabek', status: 'present' },
-  { id: '7', name: 'Ganiyeva Dildora', status: 'present' },
-  { id: '8', name: 'Hasanova Shoira', status: 'present' },
-  { id: '9', name: 'Ibragimov Azizbek', status: 'present' },
-  { id: '10', name: 'Jurayeva Kamola', status: 'present' },
-  { id: '11', name: 'Karimova Mohira', status: 'absent' },
-  { id: '12', name: 'Latipov Davron', status: 'present' },
-  { id: '13', name: 'Mirzayeva Gulnora', status: 'present' },
-  { id: '14', name: 'Nazarov Ulugbek', status: 'present' },
-  { id: '15', name: 'Ortiqova Zarina', status: 'present' },
-  { id: '16', name: 'Pulatov Javohir', status: 'present' },
-  { id: '17', name: 'Qodirov Bekzod', status: 'present' },
-  { id: '18', name: 'Rahimova Sevinch', status: 'present' },
-  { id: '19', name: 'Saidov Jamshid', status: 'present' },
-  { id: '20', name: 'Toshmatov Jasur', status: 'late' },
-  { id: '21', name: 'Umarov Islom', status: 'present' },
-  { id: '22', name: 'Valiyeva Dilrabo', status: 'present' },
-  { id: '23', name: 'Xolmatov Firdavs', status: 'present' },
-  { id: '24', name: 'Yusupova Barno', status: 'present' },
-  { id: '25', name: 'Zaripov Eldor', status: 'present' },
-];
+// Start with empty students — no mock data
 
-const WEEKLY_DATA = [
-  { day: 'Du', present: 23, total: 25 },
-  { day: 'Se', present: 24, total: 25 },
-  { day: 'Cho', present: 22, total: 25 },
-  { day: 'Pa', present: 25, total: 25 },
-  { day: 'Ju', present: 22, total: 25 },
-];
+const WEEKLY_DATA: { day: string; present: number; total: number }[] = [];
 
 const STATUS_CONFIG: Record<AttendanceStatus, { icon: typeof Check; color: string; bg: string; activeBg: string; ring: string }> = {
   present: { icon: Check, color: 'text-emerald-600', bg: 'bg-emerald-50', activeBg: 'bg-emerald-500', ring: 'ring-emerald-300' },
@@ -86,7 +53,7 @@ export default function AttendancePage() {
 
   const classesList = useSchoolData((s) => s.classes);
 
-  const [students, setStudents] = React.useState<StudentAttendance[]>(MOCK_STUDENTS);
+  const [students, setStudents] = React.useState<StudentAttendance[]>([]);
   const [selectedDate, setSelectedDate] = React.useState(getTodayString());
   const [selectedClass, setSelectedClass] = React.useState('1A uz');
   const [selectedPeriod, setSelectedPeriod] = React.useState('1');
@@ -433,26 +400,7 @@ export default function AttendancePage() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {[
-                    { name: '1A uz', pct: 92 },
-                    { name: '5A uz', pct: 88 },
-                    { name: '9A uz', pct: 95 },
-                    { name: '11A uz', pct: 90 },
-                    { name: '3A uz', pct: 85 },
-                  ].map((cls) => (
-                    <div key={cls.name} className="space-y-1">
-                      <div className="flex justify-between text-sm">
-                        <span className="font-medium">{cls.name}</span>
-                        <span className="tabular-nums text-muted-foreground">{cls.pct}%</span>
-                      </div>
-                      <div className="h-2 bg-muted rounded-full overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all ${cls.pct >= 90 ? 'bg-emerald-500' : cls.pct >= 80 ? 'bg-orange-500' : 'bg-red-500'}`}
-                          style={{ width: `${cls.pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
+                  <p className="text-sm text-center text-muted-foreground">{t('noData') ?? 'Ma\'lumot yo\'q'}</p>
                 </div>
               </CardContent>
             </Card>
@@ -463,26 +411,7 @@ export default function AttendancePage() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {[
-                    { name: 'Matematika', pct: 90 },
-                    { name: 'Ona tili', pct: 94 },
-                    { name: 'Ingliz tili', pct: 91 },
-                    { name: 'Science', pct: 87 },
-                    { name: 'C++', pct: 88 },
-                  ].map((sub) => (
-                    <div key={sub.name} className="space-y-1">
-                      <div className="flex justify-between text-sm">
-                        <span className="font-medium">{sub.name}</span>
-                        <span className="tabular-nums text-muted-foreground">{sub.pct}%</span>
-                      </div>
-                      <div className="h-2 bg-muted rounded-full overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all ${sub.pct >= 90 ? 'bg-emerald-500' : sub.pct >= 80 ? 'bg-orange-500' : 'bg-red-500'}`}
-                          style={{ width: `${sub.pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
+                  <p className="text-sm text-center text-muted-foreground">{t('noData') ?? 'Ma\'lumot yo\'q'}</p>
                 </div>
               </CardContent>
             </Card>
@@ -494,20 +423,7 @@ export default function AttendancePage() {
               <CardContent>
                 <div className="space-y-2 text-sm">
                   <p className="text-muted-foreground mb-3">{t('monthly')} — {selectedClass}</p>
-                  {[
-                    { name: 'Aliyev Sardor', absences: 5, color: 'text-red-600' },
-                    { name: 'Karimova Mohira', absences: 4, color: 'text-red-600' },
-                    { name: 'Toshmatov Jasur', absences: 3, color: 'text-orange-600' },
-                    { name: 'Ergasheva Madina', absences: 2, color: 'text-orange-600' },
-                    { name: 'Nazarov Ulugbek', absences: 1, color: 'text-muted-foreground' },
-                  ].map((s) => (
-                    <div key={s.name} className="flex items-center justify-between py-1">
-                      <span>{s.name}</span>
-                      <Badge variant="secondary" className={s.color}>
-                        {s.absences} {t('absent').toLowerCase()}
-                      </Badge>
-                    </div>
-                  ))}
+                  <p className="text-sm text-center text-muted-foreground">{t('noData') ?? 'Ma\'lumot yo\'q'}</p>
                 </div>
               </CardContent>
             </Card>

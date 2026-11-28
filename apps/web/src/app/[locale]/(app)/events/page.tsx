@@ -53,62 +53,7 @@ const EVENT_TYPE_CONFIG: Record<string, { icon: React.ElementType; color: string
   meeting: { icon: Users, color: 'bg-violet-500/20 text-violet-400 border-violet-500/30', dotColor: 'bg-violet-500' },
 };
 
-const MOCK_EVENTS: SchoolEvent[] = [
-  {
-    id: 'e1',
-    title: "Mustaqillik bayrami",
-    description: "O'zbekiston Mustaqillik kuni",
-    eventType: 'holiday',
-    startDate: '2026-12-01',
-    endDate: '2026-12-01',
-    affectsTimetable: true,
-  },
-  {
-    id: 'e2',
-    title: "Chorak imtihonlari",
-    description: 'Barcha sinflar uchun yakuniy imtihonlar',
-    eventType: 'exam',
-    startDate: '2026-12-15',
-    endDate: '2026-12-20',
-    affectsTimetable: true,
-  },
-  {
-    id: 'e3',
-    title: "Muzeyga ekskursiya",
-    description: "Tarix muzeyi - 7-sinflar",
-    eventType: 'excursion',
-    startDate: '2026-12-05',
-    endDate: '2026-12-05',
-    affectsTimetable: false,
-  },
-  {
-    id: 'e4',
-    title: "Ota-onalar yig'ilishi",
-    description: "2-chorak yakunlari bo'yicha yig'ilish",
-    eventType: 'meeting',
-    startDate: '2026-12-10',
-    endDate: '2026-12-10',
-    affectsTimetable: false,
-  },
-  {
-    id: 'e5',
-    title: "Yangi yil bayrami",
-    description: 'Maktab yangi yil konserti',
-    eventType: 'holiday',
-    startDate: '2026-12-28',
-    endDate: '2026-12-31',
-    affectsTimetable: true,
-  },
-  {
-    id: 'e6',
-    title: "O'qituvchilar kengashi",
-    description: "Pedagogik kengash yig'ilishi",
-    eventType: 'meeting',
-    startDate: '2026-12-08',
-    endDate: '2026-12-08',
-    affectsTimetable: false,
-  },
-];
+// Start with empty events — no mock data
 
 function getDaysInMonth(year: number, month: number) {
   return new Date(year, month + 1, 0).getDate();
@@ -124,7 +69,7 @@ export default function EventsPage() {
   const t = useTranslations('events');
   const tc = useTranslations('common');
   const td = useTranslations('days');
-  const [events, setEvents] = useState<SchoolEvent[]>(MOCK_EVENTS);
+  const [events, setEvents] = useState<SchoolEvent[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [currentMonth, setCurrentMonth] = useState(11); // December (0-indexed)
   const [currentYear, setCurrentYear] = useState(2026);

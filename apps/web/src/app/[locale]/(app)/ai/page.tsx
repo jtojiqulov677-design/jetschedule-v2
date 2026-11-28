@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Bot, Send, User, Trash2, Sparkles, Calendar, ShieldAlert, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface Message {
   id: string;
@@ -14,12 +15,58 @@ interface Message {
 
 const EXAMPLE_ICONS = [Calendar, ShieldAlert, Users, ShieldAlert];
 
+function getStorageKey(userId: string | undefined): string {
+  return `jetschedule-ai-chat-${userId ?? 'anonymous'}`;
+}
+
+function loadMessages(userId: string | undefined): Message[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(getStorageKey(userId));
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // ignore corrupted data
+  }
+  return [];
+}
+
+function saveMessages(userId: string | undefined, messages: Message[]) {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(getStorageKey(userId), JSON.stringify(messages));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 export default function AIPage() {
   const t = useTranslations('ai');
+  const { user } = useAuth();
+  const userId = user?.id;
+
   const [messages, setMessages] = React.useState<Message[]>([]);
   const [input, setInput] = React.useState('');
   const [isThinking, setIsThinking] = React.useState(false);
   const messagesEndRef = React.useRef<HTMLDivElement>(null);
+  const initializedRef = React.useRef(false);
+
+  // Load messages from localStorage on mount
+  React.useEffect(() => {
+    if (!initializedRef.current) {
+      initializedRef.current = true;
+      const saved = loadMessages(userId);
+      if (saved.length > 0) {
+        setMessages(saved);
+      }
+    }
+  }, [userId]);
+
+  // Save messages to localStorage whenever they change
+  React.useEffect(() => {
+    if (initializedRef.current) {
+      saveMessages(userId, messages);
+    }
+  }, [messages, userId]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -79,6 +126,10 @@ export default function AIPage() {
 
   const clearChat = () => {
     setMessages([]);
+    // Also clear from localStorage
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem(getStorageKey(userId));
+    }
   };
 
   const examples = [
@@ -107,7 +158,7 @@ export default function AIPage() {
         {messages.length > 0 && (
           <Button variant="ghost" size="sm" onClick={clearChat} className="text-muted-foreground">
             <Trash2 className="mr-1.5 h-4 w-4" />
-            {t('clearChat')}
+            Tarixni tozalash
           </Button>
         )}
       </div>

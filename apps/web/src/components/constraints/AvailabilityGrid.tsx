@@ -25,8 +25,7 @@ type CellMark = 'forbidden' | 'unwanted' | 'mandatory' | null;
 /** Key format: "entityType:entityId:dayIdx:periodIdx" */
 type MarkMap = Record<string, CellMark>;
 
-// --- ZAMIN data mapped for the grid ---
-// Now uses store data instead of hardcoded ZAMIN data
+// --- Uses store data for the grid ---
 
 const DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
 const DAY_SHORT_KEYS = ['monShort', 'tueShort', 'wedShort', 'thuShort', 'friShort'] as const;
@@ -36,14 +35,9 @@ function cellKey(entityType: EntityType, entityId: string, day: number, period: 
   return `${entityType}:${entityId}:${day}:${period}`;
 }
 
-/** Build initial marks: Z.Zaripova (zt1) Mon all-day forbidden */
+/** Build initial marks — empty; users add their own */
 function buildInitialMarks(): MarkMap {
-  const marks: MarkMap = {};
-  // Z.Zaripova - Monday (day index 0) all periods forbidden
-  for (let p = 0; p < PERIOD_COUNT; p++) {
-    marks[cellKey('teachers', 'zt1', 0, p)] = 'forbidden';
-  }
-  return marks;
+  return {};
 }
 
 // --- Cell visuals ---

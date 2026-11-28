@@ -80,30 +80,11 @@ function gradeColorLight(value: number): string {
   }
 }
 
-// ── Mock data ──────────────────────────────────────────────────
+// ── Start with empty data ──────────────────────────────────
 
-const DATES = ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27'];
+const DATES: string[] = [];
 
-const MOCK_STUDENTS: StudentGrades[] = [
-  { id: '1', name: 'Abdullayev Nodir', grades: { '2026-11-23': { value: 5, type: 'daily' }, '2026-11-24': { value: 4, type: 'daily' }, '2026-11-25': null, '2026-11-26': { value: 5, type: 'test' }, '2026-11-27': { value: 4, type: 'daily' } } },
-  { id: '2', name: 'Ahmedova Nilufar', grades: { '2026-11-23': { value: 4, type: 'daily' }, '2026-11-24': { value: 5, type: 'daily' }, '2026-11-25': { value: 5, type: 'homework' }, '2026-11-26': { value: 4, type: 'test' }, '2026-11-27': null } },
-  { id: '3', name: 'Aliyev Sardor', grades: { '2026-11-23': { value: 3, type: 'daily' }, '2026-11-24': null, '2026-11-25': { value: 2, type: 'homework' }, '2026-11-26': { value: 3, type: 'test' }, '2026-11-27': { value: 3, type: 'daily' } } },
-  { id: '4', name: 'Baxtiyorov Sherzod', grades: { '2026-11-23': { value: 5, type: 'daily' }, '2026-11-24': { value: 5, type: 'daily' }, '2026-11-25': { value: 4, type: 'homework' }, '2026-11-26': { value: 5, type: 'test' }, '2026-11-27': { value: 5, type: 'daily' } } },
-  { id: '5', name: 'Ergasheva Madina', grades: { '2026-11-23': null, '2026-11-24': { value: 4, type: 'daily' }, '2026-11-25': { value: 4, type: 'homework' }, '2026-11-26': { value: 3, type: 'test' }, '2026-11-27': { value: 4, type: 'daily' } } },
-  { id: '6', name: 'Fayzullayev Otabek', grades: { '2026-11-23': { value: 2, type: 'daily' }, '2026-11-24': { value: 3, type: 'daily' }, '2026-11-25': { value: 3, type: 'homework' }, '2026-11-26': { value: 2, type: 'test' }, '2026-11-27': { value: 3, type: 'daily' } } },
-  { id: '7', name: 'Ganiyeva Dildora', grades: { '2026-11-23': { value: 4, type: 'daily' }, '2026-11-24': { value: 4, type: 'daily' }, '2026-11-25': { value: 5, type: 'homework' }, '2026-11-26': { value: 4, type: 'test' }, '2026-11-27': { value: 5, type: 'daily' } } },
-  { id: '8', name: 'Hasanova Shoira', grades: { '2026-11-23': { value: 5, type: 'daily' }, '2026-11-24': { value: 5, type: 'daily' }, '2026-11-25': { value: 5, type: 'homework' }, '2026-11-26': { value: 5, type: 'test' }, '2026-11-27': { value: 5, type: 'daily' } } },
-  { id: '9', name: 'Ibragimov Azizbek', grades: { '2026-11-23': { value: 3, type: 'daily' }, '2026-11-24': { value: 4, type: 'daily' }, '2026-11-25': null, '2026-11-26': { value: 4, type: 'test' }, '2026-11-27': { value: 3, type: 'daily' } } },
-  { id: '10', name: 'Jurayeva Kamola', grades: { '2026-11-23': { value: 1, type: 'daily' }, '2026-11-24': { value: 3, type: 'daily' }, '2026-11-25': { value: 3, type: 'homework' }, '2026-11-26': { value: 4, type: 'test' }, '2026-11-27': { value: 4, type: 'daily' } } },
-];
-
-const MOCK_HOMEWORK: HomeworkItem[] = [
-  { id: '1', title: 'Algebraik ifodalar', subject: 'Matematika/SAT', subjectColor: 'bg-blue-500', className: '5A uz', description: '45-bet, 1-10 misollar', dueDate: '2026-11-28', assignedDate: '2026-11-25', isCompleted: false },
-  { id: '2', title: "Bahor haqida insho", subject: 'Ona tili', subjectColor: 'bg-emerald-500', className: '5A uz', description: "Bahor fasli haqida 1 betlik insho yozing", dueDate: '2026-11-29', assignedDate: '2026-11-26', isCompleted: false },
-  { id: '3', title: 'Unit 5 vocabulary', subject: 'Ingliz tili/IELTS', subjectColor: 'bg-purple-500', className: '5A uz', description: "Learn new words from Unit 5, write sentences", dueDate: '2026-11-27', assignedDate: '2026-11-24', isCompleted: true },
-  { id: '4', title: "O'zbekiston tarixi — 5-bob", subject: 'Tarix', subjectColor: 'bg-orange-500', className: '9A uz', description: "5-bobni o'qib, savollarga javob yozing", dueDate: '2026-11-30', assignedDate: '2026-11-26', isCompleted: false },
-  { id: '5', title: 'C++ dasturlash — 3-topshiriq', subject: 'C++', subjectColor: 'bg-blue-600', className: '5A uz', description: "Massivlar bilan ishlash dasturini yozing", dueDate: '2026-12-01', assignedDate: '2026-11-27', isCompleted: false },
-];
+// No mock students or homework
 
 function formatDateShort(dateStr: string): string {
   const d = new Date(dateStr);
@@ -129,8 +110,8 @@ export default function GradesPage() {
   const [selectedSubject, setSelectedSubject] = React.useState('zs1');
   const [dateFrom, setDateFrom] = React.useState('2026-11-23');
   const [dateTo, setDateTo] = React.useState('2026-11-27');
-  const [students, setStudents] = React.useState<StudentGrades[]>(MOCK_STUDENTS);
-  const [homework, setHomework] = React.useState<HomeworkItem[]>(MOCK_HOMEWORK);
+  const [students, setStudents] = React.useState<StudentGrades[]>([]);
+  const [homework, setHomework] = React.useState<HomeworkItem[]>([]);
 
   // Grade edit dialog state
   const [editingCell, setEditingCell] = React.useState<{ studentId: string; date: string } | null>(null);

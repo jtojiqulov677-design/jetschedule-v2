@@ -47,115 +47,7 @@ interface MockMessage {
   targetRole?: string;
 }
 
-const MOCK_MESSAGES: MockMessage[] = [
-  {
-    id: '1',
-    senderName: 'Direktor — Karimov A.B.',
-    senderInitials: 'KA',
-    senderColor: 'bg-indigo-500',
-    messageType: 'announcement',
-    title: "Yangi o'quv yili boshlanishi haqida",
-    preview: "Hurmatli hamkasblar, 2026-2027 o'quv yili 2-sentabrdan boshlanadi...",
-    content: "Hurmatli hamkasblar, 2026-2027 o'quv yili 2-sentabrdan boshlanadi. Barcha o'qituvchilar 28-avgustga qadar maktabga kelishlari kerak. Dars jadvali 30-avgustda e'lon qilinadi.",
-    time: '10:30',
-    isRead: false,
-    isPinned: true,
-    targetRole: 'all',
-  },
-  {
-    id: '2',
-    senderName: "O'quv ishlari bo'yicha — Rahimova S.",
-    senderInitials: 'RS',
-    senderColor: 'bg-emerald-500',
-    messageType: 'personal',
-    title: "Dars jadvalidagi o'zgarishlar",
-    preview: "Sizning dushanba kungi 3-dars soatingiz o'zgartirildi...",
-    content: "Sizning dushanba kungi 3-dars soatingiz o'zgartirildi. Yangi vaqt: 10:00-10:45. Iltimos, tasdiqlang.",
-    time: '09:15',
-    isRead: false,
-    isPinned: false,
-  },
-  {
-    id: '3',
-    senderName: 'Tizim',
-    senderInitials: 'T',
-    senderColor: 'bg-gray-500',
-    messageType: 'system',
-    title: "Dars jadvali nashr qilindi",
-    preview: "2026-2027 o'quv yili uchun dars jadvali muvaffaqiyatli nashr qilindi...",
-    content: "2026-2027 o'quv yili uchun dars jadvali muvaffaqiyatli nashr qilindi. Barcha o'qituvchilar va ota-onalar jadvalga kirishi mumkin.",
-    time: 'Kecha',
-    isRead: true,
-    isPinned: false,
-  },
-  {
-    id: '4',
-    senderName: 'Aliyeva M.N.',
-    senderInitials: 'AM',
-    senderColor: 'bg-purple-500',
-    messageType: 'personal',
-    title: "5A sinf ota-onalar yig'ilishi",
-    preview: "Hurmatli o'qituvchi, 5A sinf ota-onalar yig'ilishi...",
-    content: "Hurmatli o'qituvchi, 5A sinf ota-onalar yig'ilishi 15-sentabr kuni soat 18:00 da bo'lib o'tadi. Sizni taklif qilamiz.",
-    time: 'Kecha',
-    isRead: true,
-    isPinned: false,
-  },
-  {
-    id: '5',
-    senderName: 'Direktor — Karimov A.B.',
-    senderInitials: 'KA',
-    senderColor: 'bg-indigo-500',
-    messageType: 'announcement',
-    title: "Pedagogik kengash yig'ilishi",
-    preview: "5-sentabr kuni soat 14:00 da pedagogik kengash...",
-    content: "5-sentabr kuni soat 14:00 da pedagogik kengash yig'ilishi bo'lib o'tadi. Barcha o'qituvchilarning qatnashishi majburiy. Kun tartibi: 1) O'quv rejasi tahlili. 2) Yangi o'qituvchilar tanishtiruvi.",
-    time: '2 kun oldin',
-    isRead: true,
-    isPinned: true,
-    targetRole: 'teacher',
-  },
-  {
-    id: '6',
-    senderName: 'Tizim',
-    senderInitials: 'T',
-    senderColor: 'bg-gray-500',
-    messageType: 'system',
-    title: "Davomat hisoboti tayyor",
-    preview: "Haftalik davomat hisoboti avtomatik tarzda yaratildi...",
-    content: "Haftalik davomat hisoboti avtomatik tarzda yaratildi. Umumiy davomat: 94.2%. Eng past ko'rsatkich: 7B sinf — 87%.",
-    time: '3 kun oldin',
-    isRead: true,
-    isPinned: false,
-  },
-  {
-    id: '7',
-    senderName: 'Toshmatov J.K.',
-    senderInitials: 'TJ',
-    senderColor: 'bg-orange-500',
-    messageType: 'personal',
-    title: "O'rin almashtirish so'rovi",
-    preview: "Hurmatli hamkasb, 10-sentabr kuni mening o'rnimga...",
-    content: "Hurmatli hamkasb, 10-sentabr kuni mening o'rnimga dars o'tishingiz mumkinmi? Matematika, 6A sinf, 2-3 darslar. Oldindan rahmat.",
-    time: '3 kun oldin',
-    isRead: false,
-    isPinned: false,
-  },
-  {
-    id: '8',
-    senderName: "O'quv ishlari bo'yicha — Rahimova S.",
-    senderInitials: 'RS',
-    senderColor: 'bg-emerald-500',
-    messageType: 'announcement',
-    title: "Yangi darsliklar keldi",
-    preview: "Matematika va fizika fanlari uchun yangi darsliklar kutubxonaga...",
-    content: "Matematika va fizika fanlari uchun yangi darsliklar kutubxonaga yetkazildi. O'qituvchilar kutubxonadan olishlari mumkin. Ish vaqti: 09:00-16:00.",
-    time: '1 hafta oldin',
-    isRead: true,
-    isPinned: false,
-    targetRole: 'teacher',
-  },
-];
+// Start with empty messages — no mock data
 
 const TYPE_CONFIG: Record<MessageType, { color: string; bg: string }> = {
   announcement: { color: 'text-indigo-600', bg: 'bg-indigo-100' },
@@ -166,7 +58,7 @@ const TYPE_CONFIG: Record<MessageType, { color: string; bg: string }> = {
 export default function MessagesPage() {
   const t = useTranslations('messages');
 
-  const [messages, setMessages] = React.useState<MockMessage[]>(MOCK_MESSAGES);
+  const [messages, setMessages] = React.useState<MockMessage[]>([]);
   const [activeTab, setActiveTab] = React.useState<TabType>('inbox');
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const [composeOpen, setComposeOpen] = React.useState(false);

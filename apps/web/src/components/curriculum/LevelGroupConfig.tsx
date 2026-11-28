@@ -45,49 +45,7 @@ export interface LevelGroup {
   levels: LevelGroupLevel[];
 }
 
-// ── Mock data (4 pre-configured groups from ZAMIN PDF) ─────
-const DEFAULT_LEVEL_GROUPS: LevelGroup[] = [
-  {
-    id: 'lg1',
-    subjectId: 'zs4', // Ingliz tili/IELTS
-    classIds: ['zc11', 'zc13', 'zc14'], // 5A uz + 6A uz + 7A uz
-    hoursPerWeek: 4,
-    levels: [
-      { name: 'Yuqori', teacherId: 'zt11' },       // M.Shonazarova
-      { name: "O'rta", teacherId: 'zt12' },         // A.Ahmadshayeva
-      { name: "Boshlang'ich", teacherId: 'zt13' },  // D.Normamatov
-    ],
-  },
-  {
-    id: 'lg2',
-    subjectId: 'zs4', // Ingliz tili/IELTS
-    classIds: ['zc16', 'zc17'], // 8A uz + 9A uz
-    hoursPerWeek: 4,
-    levels: [
-      { name: '1-guruh', teacherId: 'zt13' }, // D.Normamatov
-      { name: '2-guruh', teacherId: 'zt14' }, // S.Djalilova
-    ],
-  },
-  {
-    id: 'lg3',
-    subjectId: 'zs4', // Ingliz tili/IELTS
-    classIds: ['zc12', 'zc15'], // 5A rus + 7A rus
-    hoursPerWeek: 4,
-    levels: [
-      { name: '1-guruh', teacherId: 'zt11' }, // M.Shonazarova
-      { name: '2-guruh', teacherId: 'zt14' }, // S.Djalilova
-    ],
-  },
-  {
-    id: 'lg4',
-    subjectId: 'zs1', // Matematika/SAT
-    classIds: ['zc20', 'zc22'], // 10A rus + 11A rus
-    hoursPerWeek: 5,
-    levels: [
-      { name: 'Birlashtirilgan', teacherId: 'zt25' }, // M.Abidov
-    ],
-  },
-];
+// Start with empty groups — no mock data
 
 // ── Empty form ──────────────────────────────────────────────
 interface LevelGroupForm {

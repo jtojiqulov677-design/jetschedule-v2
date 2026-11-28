@@ -31,27 +31,13 @@ interface AcademicYear {
   terms: Term[];
 }
 
-const MOCK_YEARS: AcademicYear[] = [
-  {
-    id: '1',
-    name: '2026-2027',
-    startDate: '2026-09-01',
-    endDate: '2027-05-25',
-    isCurrent: true,
-    terms: [
-      { id: 't1', name: '1-chorak', startDate: '2026-09-01', endDate: '2026-10-31' },
-      { id: 't2', name: '2-chorak', startDate: '2026-11-08', endDate: '2026-12-27' },
-      { id: 't3', name: '3-chorak', startDate: '2027-01-12', endDate: '2027-03-21' },
-      { id: 't4', name: '4-chorak', startDate: '2027-04-01', endDate: '2027-05-25' },
-    ],
-  },
-];
+// Start with empty years — users configure their own
 
 export function AcademicYearTab() {
   const t = useTranslations('settings');
 
-  const [years, setYears] = useState<AcademicYear[]>(MOCK_YEARS);
-  const [expandedYear, setExpandedYear] = useState<string | null>('1');
+  const [years, setYears] = useState<AcademicYear[]>([]);
+  const [expandedYear, setExpandedYear] = useState<string | null>(null);
 
   const toggleExpand = (id: string) => {
     setExpandedYear((prev) => (prev === id ? null : id));

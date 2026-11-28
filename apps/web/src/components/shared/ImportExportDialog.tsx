@@ -30,8 +30,8 @@ interface ImportExportDialogProps {
   defaultDataType?: DataType;
 }
 
-// Mock data for export
-const MOCK_EXPORT_DATA: Record<DataType, Record<string, string | number>[]> = {
+// Sample data templates for export (shows expected CSV format)
+const EXPORT_TEMPLATE_DATA: Record<DataType, Record<string, string | number>[]> = {
   teachers: [
     { id: '1', firstName: 'Aziza', lastName: 'Karimova', phone: '+998****4567', email: 'aziza@school.uz', employmentType: 'fullTime', maxHoursDay: 6, maxHoursWeek: 30 },
     { id: '2', firstName: 'Bobur', lastName: 'Alimov', phone: '+998****4568', email: 'bobur@school.uz', employmentType: 'fullTime', maxHoursDay: 6, maxHoursWeek: 30 },
@@ -108,7 +108,7 @@ export function ImportExportDialog({ open, onOpenChange, defaultDataType = 'teac
   }, [defaultDataType]);
 
   const handleExport = () => {
-    const data = MOCK_EXPORT_DATA[dataType];
+    const data = EXPORT_TEMPLATE_DATA[dataType];
     if (format === 'csv') {
       downloadFile(toCsv(data), `${dataType}.csv`, 'text/csv');
     } else {
@@ -221,7 +221,7 @@ export function ImportExportDialog({ open, onOpenChange, defaultDataType = 'teac
             <div className="rounded-md border bg-muted/30 p-3 text-sm text-muted-foreground">
               {t('downloadReady')}: <span className="font-medium text-foreground">{dataType}.{format}</span>
               <div className="mt-1 text-xs">
-                {MOCK_EXPORT_DATA[dataType].length} ta yozuv
+                {EXPORT_TEMPLATE_DATA[dataType].length} ta yozuv
               </div>
             </div>
 

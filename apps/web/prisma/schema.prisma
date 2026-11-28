@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Auth ──
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  password    String
+  schoolName  String
+  role        String   @default("admin")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  teachers    Teacher[]
+  subjects    Subject[]
+  classes     SchoolClass[]
+  rooms       Room[]
+  bellPeriods BellPeriod[]
+  constraints Constraint[]
+  timetables  Timetable[]
+  aiChats     AiChatMessage[]
+}
+
+// ── School Data ──
+model Teacher {
+  id        String   @id @default(cuid())
+  name      String
+  shortName String
+  subjects  String[] // subject IDs
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Subject {
+  id        String   @id @default(cuid())
+  name      String
+  shortName String
+  color     String   @default("#3B82F6")
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model SchoolClass {
+  id         String   @id @default(cuid())
+  name       String
+  gradeLevel Int
+  language   String   @default("uz")
+  capacity   Int      @default(25)
+  teacherId  String?  // class teacher
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Room {
+  id        String   @id @default(cuid())
+  name      String
+  shortName String
+  type      String   @default("classroom")
+  capacity  Int      @default(30)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model BellPeriod {
+  id          String @id @default(cuid())
+  order       Int
+  label       String
+  startTime   String
+  endTime     String
+  type        String @default("lesson")
+  durationMin Int    @default(45)
+  userId      String
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Constraint {
+  id          String   @id @default(cuid())
+  type        String   // teacher_unavailable, room_unavailable, max_per_day, etc.
+  targetType  String   // teacher, room, class, subject
+  targetId    String
+  priority    String   @default("hard") // hard, soft
+  parameters  Json     @default("{}")
+  description String?
+  enabled     Boolean  @default(true)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Timetable {
+  id        String   @id @default(cuid())
+  name      String   @default("Asosiy jadval")
+  status    String   @default("draft")
+  score     Float?
+  lessons   Json     @default("[]") // array of lesson objects
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model AiChatMessage {
+  id        String   @id @default(cuid())
+  role      String   // user, ai
+  content   String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}

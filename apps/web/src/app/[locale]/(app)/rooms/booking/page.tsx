@@ -25,6 +25,8 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 
+import { useSchoolData } from '@/contexts/SchoolDataContext';
+
 interface Booking {
   id: string;
   roomId: string;
@@ -38,54 +40,11 @@ interface Booking {
   bookedBy: string;
 }
 
-const MOCK_ROOMS = [
-  { id: 'r1', name: '101 - Sinf xona', type: 'classroom' },
-  { id: 'r2', name: '102 - Kompyuter xona', type: 'computer' },
-  { id: 'r3', name: '103 - Laboratoriya', type: 'lab' },
-  { id: 'r4', name: '104 - Sport zal', type: 'gym' },
-  { id: 'r5', name: '105 - Kutubxona', type: 'library' },
-];
+// No mock rooms - use store data
 
 const HOURS = Array.from({ length: 10 }, (_, i) => i + 8); // 8:00 - 17:00
 
-const MOCK_BOOKINGS: Booking[] = [
-  {
-    id: 'b1',
-    roomId: 'r1',
-    roomName: '101 - Sinf xona',
-    title: 'Matematika olimpiadasi',
-    description: 'Maktab ichki olimpiadasi',
-    date: '2026-11-27',
-    startHour: 9,
-    endHour: 11,
-    status: 'confirmed',
-    bookedBy: 'Karimov A.',
-  },
-  {
-    id: 'b2',
-    roomId: 'r2',
-    roomName: '102 - Kompyuter xona',
-    title: 'Informatika darsi',
-    description: "Qo'shimcha dars",
-    date: '2026-11-27',
-    startHour: 13,
-    endHour: 15,
-    status: 'pending',
-    bookedBy: 'Rahimova S.',
-  },
-  {
-    id: 'b3',
-    roomId: 'r4',
-    roomName: '104 - Sport zal',
-    title: "Voleybol musobaqasi",
-    description: "Sinflar o'rtasida musobaqa",
-    date: '2026-11-27',
-    startHour: 10,
-    endHour: 12,
-    status: 'confirmed',
-    bookedBy: 'Toshmatov B.',
-  },
-];
+// No mock bookings
 
 function getStatusColor(status: string) {
   if (status === 'confirmed') return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
@@ -102,7 +61,9 @@ function getBookingBg(status: string) {
 export default function RoomBookingPage() {
   const t = useTranslations('booking');
   const tc = useTranslations('common');
-  const [bookings, setBookings] = useState<Booking[]>(MOCK_BOOKINGS);
+  const storeRooms = useSchoolData((s) => s.rooms);
+  const roomsList = storeRooms.map((r) => ({ id: r.id, name: r.name, type: 'classroom' }));
+  const [bookings, setBookings] = useState<Booking[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState('2026-11-27');
   const [form, setForm] = useState({
@@ -126,7 +87,7 @@ export default function RoomBookingPage() {
   }
 
   function handleSubmit() {
-    const room = MOCK_ROOMS.find((r) => r.id === form.roomId);
+    const room = roomsList.find((r) => r.id === form.roomId);
     if (!room) return;
     const newBooking: Booking = {
       id: `b${Date.now()}`,
@@ -203,7 +164,7 @@ export default function RoomBookingPage() {
               </tr>
             </thead>
             <tbody>
-              {MOCK_ROOMS.map((room) => (
+              {roomsList.map((room) => (
                 <tr key={room.id} className="border-b hover:bg-muted/30">
                   <td className="p-3 font-medium text-sm sticky left-0 bg-card z-10">
                     {room.name}
@@ -293,10 +254,10 @@ export default function RoomBookingPage() {
               <Label>{t('room')}</Label>
               <Select value={form.roomId} onValueChange={(v) => v && setForm({ ...form, roomId: v })}>
                 <SelectTrigger>
-                  <SelectValue>{MOCK_ROOMS.find((r) => r.id === form.roomId)?.name ?? t('room')}</SelectValue>
+                  <SelectValue>{roomsList.find((r) => r.id === form.roomId)?.name ?? t('room')}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {MOCK_ROOMS.map((r) => (
+                  {roomsList.map((r) => (
                     <SelectItem key={r.id} value={r.id}>
                       {r.name}
                     </SelectItem>

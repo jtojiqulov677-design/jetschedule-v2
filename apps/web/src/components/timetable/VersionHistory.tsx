@@ -15,13 +15,8 @@ interface Version {
   current: boolean;
 }
 
-const MOCK_VERSIONS: Version[] = [
-  { id: 5, score: 94.5, strategy: 'Strategiya A', timeAgo: '10 min oldin', current: true },
-  { id: 4, score: 92.1, strategy: 'Strategiya B', timeAgo: '1 soat oldin', current: false },
-  { id: 3, score: 88.3, strategy: 'Strategiya A', timeAgo: '3 soat oldin', current: false },
-  { id: 2, score: 85.7, strategy: 'Strategiya A', timeAgo: 'Kecha', current: false },
-  { id: 1, score: 78.2, strategy: 'Strategiya A', timeAgo: '2 kun oldin', current: false },
-];
+// Start with empty versions — populated by the generator
+const INITIAL_VERSIONS: Version[] = [];
 
 interface VersionHistoryProps {
   onRestore?: (versionId: number) => void;
@@ -30,7 +25,7 @@ interface VersionHistoryProps {
 export function VersionHistory({ onRestore }: VersionHistoryProps) {
   const t = useTranslations('timetable');
   const [expanded, setExpanded] = React.useState(false);
-  const [versions, setVersions] = React.useState(MOCK_VERSIONS);
+  const [versions, setVersions] = React.useState(INITIAL_VERSIONS);
   const [confirmId, setConfirmId] = React.useState<number | null>(null);
 
   const handleRestore = (versionId: number) => {

@@ -31,7 +31,7 @@ interface BellSchedule {
   periods: Period[];
 }
 
-const ZAMIN_SCHEDULE: BellSchedule[] = [];
+const DEFAULT_SCHEDULE: BellSchedule[] = [];
 
 const TYPE_STYLES: Record<PeriodType, string> = {
   lesson: 'bg-background',
@@ -66,7 +66,7 @@ export function BellScheduleTab() {
         })),
       }];
     }
-    return ZAMIN_SCHEDULE;
+    return DEFAULT_SCHEDULE;
   });
 
   const addSchedule = () => {

@@ -80,59 +80,10 @@ interface Substitution {
 
 const today = new Date().toISOString().slice(0, 10);
 
-// Z.Zaripova (zt1) kasal — affected lessons for 1A uz
-const INITIAL_ABSENCES: Absence[] = [
-  {
-    id: 'a1',
-    teacherId: 'zt1',
-    date: today,
-    reason: 'sick',
-    fullDay: true,
-    notes: 'Gripp',
-  },
-];
-
-const INITIAL_SUBSTITUTIONS: Substitution[] = [
-  { id: 'sub1', absenceId: 'a1', period: 1, className: '1A uz', subjectId: 'zs1', originalTeacherId: 'zt1', substituteTeacherId: null, status: 'pending' },
-  { id: 'sub2', absenceId: 'a1', period: 2, className: '1A uz', subjectId: 'zs2', originalTeacherId: 'zt1', substituteTeacherId: null, status: 'pending' },
-  { id: 'sub3', absenceId: 'a1', period: 3, className: '1A uz', subjectId: 'zs3', originalTeacherId: 'zt1', substituteTeacherId: null, status: 'pending' },
-  { id: 'sub4', absenceId: 'a1', period: 5, className: '1A uz', subjectId: 'zs6', originalTeacherId: 'zt1', substituteTeacherId: null, status: 'pending' },
-  // Yesterday – already resolved
-  { id: 'sub5', absenceId: 'prev', period: 2, className: '5A uz', subjectId: 'zs1', originalTeacherId: 'zt26', substituteTeacherId: 'zt25', status: 'completed' },
-  { id: 'sub6', absenceId: 'prev', period: 3, className: '5A uz', subjectId: 'zs4', originalTeacherId: 'zt11', substituteTeacherId: 'zt12', status: 'completed' },
-];
-
-const SUGGESTIONS_MAP: Record<string, AffectedLesson> = {
-  sub1: {
-    id: 'sub1', period: 1, className: '1A uz', subjectName: 'Matematika/SAT', subjectColor: '#3B82F6',
-    suggestions: [
-      { teacherId: 'zt2', teacherName: 'G.Nurjanovona', initials: 'GN', score: 85, reasons: ['sameSubject', 'freeAtTime'] },
-      { teacherId: 'zt5', teacherName: 'X.Abdulxayeva', initials: 'XA', score: 60, reasons: ['freeAtTime'] },
-      { teacherId: 'zt4', teacherName: 'M.Ibragimova', initials: 'MI', score: 45, reasons: ['lowWorkload'] },
-    ],
-  },
-  sub2: {
-    id: 'sub2', period: 2, className: '1A uz', subjectName: 'Ona tili', subjectColor: '#22C55E',
-    suggestions: [
-      { teacherId: 'zt2', teacherName: 'G.Nurjanovona', initials: 'GN', score: 85, reasons: ['sameSubject', 'freeAtTime'] },
-      { teacherId: 'zt7', teacherName: 'N.Raxmonova', initials: 'NR', score: 60, reasons: ['freeAtTime'] },
-    ],
-  },
-  sub3: {
-    id: 'sub3', period: 3, className: '1A uz', subjectName: "O'qish savodxonligi", subjectColor: '#10B981',
-    suggestions: [
-      { teacherId: 'zt2', teacherName: 'G.Nurjanovona', initials: 'GN', score: 80, reasons: ['sameSubject', 'freeAtTime'] },
-      { teacherId: 'zt3', teacherName: 'Kim Margarita', initials: 'KM', score: 55, reasons: ['freeAtTime'] },
-    ],
-  },
-  sub4: {
-    id: 'sub4', period: 5, className: '1A uz', subjectName: 'Science', subjectColor: '#06B6D4',
-    suggestions: [
-      { teacherId: 'zt29', teacherName: 'A.Chatchenko', initials: 'AC', score: 72, reasons: ['sameSubject', 'freeAtTime'] },
-      { teacherId: 'zt2', teacherName: 'G.Nurjanovona', initials: 'GN', score: 50, reasons: ['freeAtTime'] },
-    ],
-  },
-};
+// Start with empty data — no mock absences or substitutions
+const INITIAL_ABSENCES: Absence[] = [];
+const INITIAL_SUBSTITUTIONS: Substitution[] = [];
+const SUGGESTIONS_MAP: Record<string, AffectedLesson> = {};
 
 // ─── Style configs ──────────────────────────────────────────
 
