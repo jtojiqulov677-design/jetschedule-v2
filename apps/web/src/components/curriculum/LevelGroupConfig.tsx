@@ -29,7 +29,7 @@ import {
 } from '@/components/ui/select';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { useSchoolData } from '@/contexts/SchoolDataContext';
-import { findSubject, findTeacher } from '@/stores/useSchoolStore';
+import { findSubject, findTeacher } from '@/contexts/SchoolDataContext';
 
 // ── Types ──────────────────────────────────────────────────
 export interface LevelGroupLevel {

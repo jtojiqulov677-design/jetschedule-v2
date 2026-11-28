@@ -23,12 +23,12 @@ export default function LoginPage() {
   const [error, setError] = React.useState('');
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setIsSubmitting(true);
 
-    const result = login(email, password);
+    const result = await login(email, password);
     if (result.error) {
       setError(t(`errors.${result.error}` as Parameters<typeof t>[0]));
       setIsSubmitting(false);

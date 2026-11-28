@@ -25,7 +25,7 @@ import {
 import { DataTable, type Column } from '@/components/shared/DataTable';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { useSchoolData } from '@/contexts/SchoolDataContext';
-import { findSubject } from '@/stores/useSchoolStore';
+import { findSubject } from '@/contexts/SchoolDataContext';
 
 interface Teacher {
   id: string;

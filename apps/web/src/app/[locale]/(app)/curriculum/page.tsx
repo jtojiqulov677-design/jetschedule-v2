@@ -38,7 +38,7 @@ import {
 } from '@/components/ui/select';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { useSchoolData } from '@/contexts/SchoolDataContext';
-import { findSubject, findTeacher, findRoom } from '@/stores/useSchoolStore';
+import { findSubject, findTeacher, findRoom } from '@/contexts/SchoolDataContext';
 import { TeamTeachingConfig } from '@/components/curriculum/TeamTeachingConfig';
 import { LevelGroupConfig } from '@/components/curriculum/LevelGroupConfig';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';

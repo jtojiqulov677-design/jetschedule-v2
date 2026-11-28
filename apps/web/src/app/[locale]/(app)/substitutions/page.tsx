@@ -45,7 +45,7 @@ import {
   type AffectedLesson,
 } from '@/components/substitutions/SuggestionPanel';
 import { useSchoolData } from '@/contexts/SchoolDataContext';
-import { findSubject, findTeacher } from '@/stores/useSchoolStore';
+import { findSubject, findTeacher } from '@/contexts/SchoolDataContext';
 
 // ─── Helpers ──────────────────────────────────────────
 

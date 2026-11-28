@@ -15,34 +15,9 @@ interface Message {
 
 const EXAMPLE_ICONS = [Calendar, ShieldAlert, Users, ShieldAlert];
 
-function getStorageKey(userId: string | undefined): string {
-  return `jetschedule-ai-chat-${userId ?? 'anonymous'}`;
-}
-
-function loadMessages(userId: string | undefined): Message[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = localStorage.getItem(getStorageKey(userId));
-    if (raw) return JSON.parse(raw);
-  } catch {
-    // ignore corrupted data
-  }
-  return [];
-}
-
-function saveMessages(userId: string | undefined, messages: Message[]) {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(getStorageKey(userId), JSON.stringify(messages));
-  } catch {
-    // ignore storage quota errors
-  }
-}
-
 export default function AIPage() {
   const t = useTranslations('ai');
   const { user } = useAuth();
-  const userId = user?.id;
 
   const [messages, setMessages] = React.useState<Message[]>([]);
   const [input, setInput] = React.useState('');
@@ -50,23 +25,20 @@ export default function AIPage() {
   const messagesEndRef = React.useRef<HTMLDivElement>(null);
   const initializedRef = React.useRef(false);
 
-  // Load messages from localStorage on mount
+  // Load messages from DB on mount
   React.useEffect(() => {
-    if (!initializedRef.current) {
+    if (!initializedRef.current && user) {
       initializedRef.current = true;
-      const saved = loadMessages(userId);
-      if (saved.length > 0) {
-        setMessages(saved);
-      }
+      fetch('/api/ai/history', { credentials: 'include' })
+        .then((res) => (res.ok ? res.json() : []))
+        .then((data: Message[]) => {
+          if (Array.isArray(data) && data.length > 0) {
+            setMessages(data.map((m) => ({ id: m.id, role: m.role, content: m.content })));
+          }
+        })
+        .catch(() => {});
     }
-  }, [userId]);
-
-  // Save messages to localStorage whenever they change
-  React.useEffect(() => {
-    if (initializedRef.current) {
-      saveMessages(userId, messages);
-    }
-  }, [messages, userId]);
+  }, [user]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -75,6 +47,19 @@ export default function AIPage() {
   React.useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  const saveMessagesToDb = async (msgs: Message[]) => {
+    try {
+      await fetch('/api/ai/history', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(msgs),
+      });
+    } catch {
+      // silent fail
+    }
+  };
 
   const sendMessage = async (text: string) => {
     if (!text.trim()) return;
@@ -105,6 +90,8 @@ export default function AIPage() {
         content: data.content || "Kechirasiz, javob ola olmadim. Iltimos, qaytadan urinib ko'ring.",
       };
       setMessages((prev) => [...prev, aiMsg]);
+      // Save both messages to DB
+      await saveMessagesToDb([userMsg, aiMsg]);
     } catch {
       const aiMsg: Message = {
         id: crypto.randomUUID(),
@@ -112,6 +99,7 @@ export default function AIPage() {
         content: "⚠️ Tarmoq xatoligi. Iltimos, internet aloqangizni tekshiring va qaytadan urinib ko'ring.",
       };
       setMessages((prev) => [...prev, aiMsg]);
+      await saveMessagesToDb([userMsg, aiMsg]);
     } finally {
       setIsThinking(false);
     }
@@ -124,11 +112,12 @@ export default function AIPage() {
     }
   };
 
-  const clearChat = () => {
+  const clearChat = async () => {
     setMessages([]);
-    // Also clear from localStorage
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem(getStorageKey(userId));
+    try {
+      await fetch('/api/ai/history', { method: 'DELETE', credentials: 'include' });
+    } catch {
+      // silent fail
     }
   };
 

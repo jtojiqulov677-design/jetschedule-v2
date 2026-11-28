@@ -12,7 +12,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useSchoolData } from '@/contexts/SchoolDataContext';
-import { findSubject, findTeacher } from '@/stores/useSchoolStore';
+import { findSubject, findTeacher } from '@/contexts/SchoolDataContext';
 
 // ── Types ──────────────────────────────────────────────────
 export interface TeamTeachingRule {

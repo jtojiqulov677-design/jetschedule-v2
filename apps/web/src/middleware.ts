@@ -36,7 +36,7 @@ export default function middleware(request: NextRequest) {
   }
 
   // Check for session cookie on (app) routes
-  const sessionCookie = request.cookies.get('jetschedule_session');
+  const sessionCookie = request.cookies.get('jetschedule_token');
   if (!sessionCookie?.value) {
     // Redirect to login
     const locale = segments[1] && routing.locales.includes(segments[1] as 'uz' | 'ru' | 'en')
