@@ -243,10 +243,16 @@ export default function ClassesPage() {
             </div>
             <div className="space-y-1.5">
               <Label>{t('classTeacher')}</Label>
-              <Input
-                value={form.classTeacher}
-                onChange={(e) => setForm({ ...form, classTeacher: e.target.value })}
-              />
+              <Select value={form.classTeacher} onValueChange={(v) => setForm({ ...form, classTeacher: v ?? '' })}>
+                <SelectTrigger>
+                  <SelectValue>{form.classTeacher || t('selectTeacher')}</SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {ZAMIN_TEACHERS.map((teacher) => (
+                    <SelectItem key={teacher.id} value={teacher.name}>{teacher.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
           {duplicateError && (
