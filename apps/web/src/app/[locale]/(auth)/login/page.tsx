@@ -1,0 +1,96 @@
+'use client';
+
+import * as React from 'react';
+import { useTranslations } from 'next-intl';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import { useAuth } from '@/contexts/AuthContext';
+
+export default function LoginPage() {
+  const t = useTranslations('auth');
+  const tc = useTranslations('common');
+  const params = useParams();
+  const locale = params.locale as string;
+  const router = useRouter();
+  const { login } = useAuth();
+
+  const [email, setEmail] = React.useState('');
+  const [password, setPassword] = React.useState('');
+  const [error, setError] = React.useState('');
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setIsSubmitting(true);
+
+    const result = login(email, password);
+    if (result.error) {
+      setError(t(`errors.${result.error}` as Parameters<typeof t>[0]));
+      setIsSubmitting(false);
+      return;
+    }
+
+    router.push(`/${locale}/dashboard`);
+  };
+
+  return (
+    <Card>
+      <CardHeader className="text-center">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-white font-bold text-xl">
+          JS
+        </div>
+        <CardTitle className="text-2xl">{t('signIn')}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <div className="rounded-md bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 p-3 text-sm text-red-700 dark:text-red-400">
+              {error}
+            </div>
+          )}
+          <div className="space-y-2">
+            <Label htmlFor="email">{t('email')}</Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder="admin@maktab.uz"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="password">{t('password')}</Label>
+            <Input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+          <Button
+            type="submit"
+            className="w-full bg-indigo-600 hover:bg-indigo-700"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? tc('loading') : tc('login')}
+          </Button>
+          <div className="flex items-center justify-between text-sm">
+            <Link href={`/${locale}/register`} className="text-indigo-600 hover:underline">
+              {t('signUp')}
+            </Link>
+            <Link href="#" className="text-muted-foreground hover:underline">
+              {t('forgotPassword')}
+            </Link>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
