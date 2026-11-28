@@ -148,7 +148,7 @@ export default function DashboardPage() {
               <div>
                 <h3 className="font-semibold text-lg">Demo ma&apos;lumotlarni yuklash</h3>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Zamin xususiy maktabi ma&apos;lumotlari (36 o&apos;qituvchi, 34 fan, 22 sinf, 7 xona)
+                  Demo ma&apos;lumotlar (10 o&apos;qituvchi, 10 fan, 8 sinf, 6 xona)
                 </p>
               </div>
               <Button className="w-full">
