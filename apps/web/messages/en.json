@@ -164,7 +164,8 @@
       "emailExists": "This email is already registered",
       "passwordMismatch": "Passwords do not match",
       "invalidEmail": "Invalid email format",
-      "passwordTooShort": "Password must be at least 6 characters"
+      "passwordTooShort": "Password must be at least 6 characters",
+      "serverError": "Server error. Please try again"
     }
   },
   "teachers": {

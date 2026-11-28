@@ -164,7 +164,8 @@
       "emailExists": "Bu email allaqachon ro'yxatdan o'tgan",
       "passwordMismatch": "Parollar mos kelmaydi",
       "invalidEmail": "Email formati noto'g'ri",
-      "passwordTooShort": "Parol kamida 6 ta belgi bo'lishi kerak"
+      "passwordTooShort": "Parol kamida 6 ta belgi bo'lishi kerak",
+      "serverError": "Server xatosi. Qaytadan urinib ko'ring"
     }
   },
   "teachers": {

@@ -164,7 +164,8 @@
       "emailExists": "Этот email уже зарегистрирован",
       "passwordMismatch": "Пароли не совпадают",
       "invalidEmail": "Неверный формат email",
-      "passwordTooShort": "Пароль должен содержать минимум 6 символов"
+      "passwordTooShort": "Пароль должен содержать минимум 6 символов",
+      "serverError": "Ошибка сервера. Попробуйте снова"
     }
   },
   "teachers": {
