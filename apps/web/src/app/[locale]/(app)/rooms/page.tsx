@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/select';
 import { DataTable, type Column } from '@/components/shared/DataTable';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { ZAMIN_ROOMS } from '@/data/zamin-school-data';
+import { useSchoolData } from '@/contexts/SchoolDataContext';
 
 type RoomType = 'classroom' | 'lab' | 'gym' | 'computer' | 'library' | 'assembly' | 'other' | 'it-lab';
 
@@ -51,15 +51,7 @@ const ROOM_TYPE_COLORS: Record<string, string> = {
   other: 'outline',
 };
 
-const INITIAL_ROOMS: Room[] = ZAMIN_ROOMS.map((r) => ({
-  id: r.id,
-  name: r.name,
-  shortName: r.shortName,
-  capacity: r.type === 'gym' ? 50 : r.type === 'library' ? 40 : r.type === 'it-lab' ? 20 : 30,
-  floor: r.shortName.startsWith('1') ? 1 : r.shortName.startsWith('2') ? 2 : 1,
-  roomType: r.type as RoomType,
-  equipment: r.type === 'gym' ? 'Sport jihozlari' : r.type === 'it-lab' ? '20 ta kompyuter, Proyektor' : r.type === 'library' ? 'Kitob javonlari, Kompyuterlar' : 'Doska, Proyektor',
-}));
+const INITIAL_ROOMS: Room[] = [];
 
 const emptyRoom: Omit<Room, 'id'> = {
   name: '',
@@ -74,6 +66,8 @@ export default function RoomsPage() {
   const t = useTranslations('rooms');
   const tc = useTranslations('common');
 
+  const storeRooms = useSchoolData((s) => s.rooms);
+
   const [rooms, setRooms] = React.useState<Room[]>(INITIAL_ROOMS);
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
@@ -82,6 +76,21 @@ export default function RoomsPage() {
   const [form, setForm] = React.useState(emptyRoom);
   const [importExportOpen, setImportExportOpen] = React.useState(false);
   const [duplicateError, setDuplicateError] = React.useState('');
+
+  // Sync from store
+  React.useEffect(() => {
+    setRooms(
+      storeRooms.map((r) => ({
+        id: r.id,
+        name: r.name,
+        shortName: r.shortName,
+        capacity: r.type === 'gym' ? 50 : r.type === 'library' ? 40 : r.type === 'it-lab' ? 20 : 30,
+        floor: r.shortName.startsWith('1') ? 1 : r.shortName.startsWith('2') ? 2 : 1,
+        roomType: r.type as RoomType,
+        equipment: r.type === 'gym' ? 'Sport jihozlari' : r.type === 'it-lab' ? '20 ta kompyuter, Proyektor' : r.type === 'library' ? 'Kitob javonlari, Kompyuterlar' : 'Doska, Proyektor',
+      }))
+    );
+  }, [storeRooms]);
 
   const openAdd = () => {
     setEditing(null);

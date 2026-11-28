@@ -45,6 +45,8 @@ import {
   getZaminTeacher,
   getZaminRoom,
 } from '@/data/zamin-school-data';
+import { useSchoolData } from '@/contexts/SchoolDataContext';
+import { findSubject, findTeacher, findRoom } from '@/stores/useSchoolStore';
 import { ZAMIN_CURRICULUM } from '@/data/zamin-curriculum-data';
 import { TeamTeachingConfig } from '@/components/curriculum/TeamTeachingConfig';
 import { LevelGroupConfig } from '@/components/curriculum/LevelGroupConfig';
@@ -98,7 +100,12 @@ export default function CurriculumPage() {
   const t = useTranslations('curriculum');
   const tc = useTranslations('common');
 
-  const [classes, setClasses] = React.useState<ClassData[]>(ZAMIN_CURRICULUM as ClassData[]);
+  const storeSubjects = useSchoolData((s) => s.subjects);
+  const storeTeachers = useSchoolData((s) => s.teachers);
+  const storeRooms = useSchoolData((s) => s.rooms);
+  const hasData = useSchoolData((s) => s._hasData);
+
+  const [classes, setClasses] = React.useState<ClassData[]>(hasData ? (ZAMIN_CURRICULUM as ClassData[]) : []);
   const [expanded, setExpanded] = React.useState<Record<string, boolean>>({ zc2: true });
 
   // Dialog state
@@ -181,7 +188,7 @@ export default function CurriculumPage() {
     setForm({ ...form, teacherIds: form.teacherIds.filter((id) => id !== teacherId) });
   };
 
-  const availableTeachers = ZAMIN_TEACHERS.filter(
+  const availableTeachers = (storeTeachers.length > 0 ? storeTeachers : ZAMIN_TEACHERS).filter(
     (te) => !form.teacherIds.includes(te.id)
   );
 
@@ -415,10 +422,10 @@ export default function CurriculumPage() {
                 onValueChange={(val) => val && setForm({ ...form, subjectId: val })}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue>{ZAMIN_SUBJECTS.find((s) => s.id === form.subjectId)?.name ?? t('selectSubject')}</SelectValue>
+                  <SelectValue>{(storeSubjects.length > 0 ? storeSubjects : ZAMIN_SUBJECTS).find((s) => s.id === form.subjectId)?.name ?? t('selectSubject')}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {ZAMIN_SUBJECTS.map((s) => (
+                  {(storeSubjects.length > 0 ? storeSubjects : ZAMIN_SUBJECTS).map((s) => (
                     <SelectItem key={s.id} value={s.id}>
                       <span
                         className="inline-block size-2.5 rounded-full mr-1.5"
@@ -532,11 +539,11 @@ export default function CurriculumPage() {
                 }
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue>{form.preferredRoom ? (ZAMIN_ROOMS.find((r) => r.id === form.preferredRoom)?.name ?? '—') : t('preferredRoom')}</SelectValue>
+                  <SelectValue>{form.preferredRoom ? ((storeRooms.length > 0 ? storeRooms : ZAMIN_ROOMS).find((r) => r.id === form.preferredRoom)?.name ?? '—') : t('preferredRoom')}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__none__">—</SelectItem>
-                  {ZAMIN_ROOMS.map((r) => (
+                  {(storeRooms.length > 0 ? storeRooms : ZAMIN_ROOMS).map((r) => (
                     <SelectItem key={r.id} value={r.id}>
                       {r.name}
                     </SelectItem>

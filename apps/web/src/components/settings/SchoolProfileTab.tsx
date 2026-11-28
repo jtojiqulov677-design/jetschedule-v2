@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Save } from 'lucide-react';
-import { ZAMIN_SCHOOL } from '@/data/zamin-school-data';
+import { useSchoolData } from '@/contexts/SchoolDataContext';
 
 const TIMEZONES = [
   'Asia/Tashkent',
@@ -38,11 +38,13 @@ export function SchoolProfileTab() {
   const t = useTranslations('settings');
   const tCommon = useTranslations('common');
 
+  const schoolName = useSchoolData((s) => s.schoolName);
+
   const [form, setForm] = useState({
-    name: ZAMIN_SCHOOL.name,
-    address: ZAMIN_SCHOOL.address,
-    phone: ZAMIN_SCHOOL.phone,
-    email: 'info@zamin-school.uz',
+    name: schoolName || '',
+    address: '',
+    phone: '',
+    email: '',
     timezone: 'Asia/Tashkent',
     weekDays: ['mon', 'tue', 'wed', 'thu', 'fri'],
   });

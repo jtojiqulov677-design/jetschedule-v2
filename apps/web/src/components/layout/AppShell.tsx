@@ -5,6 +5,7 @@ import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { SchoolDataProvider } from '@/contexts/SchoolDataContext';
 
 export function AppShell({
   children,
@@ -30,6 +31,7 @@ export function AppShell({
 
   return (
     <AuthProvider>
+      <SchoolDataProvider>
       <TooltipProvider>
         <div className="flex h-screen w-full max-w-full overflow-hidden">
           <Sidebar locale={locale} collapsed={sidebarCollapsed} onToggle={toggleSidebar} />
@@ -39,6 +41,7 @@ export function AppShell({
           </div>
         </div>
       </TooltipProvider>
+      </SchoolDataProvider>
     </AuthProvider>
   );
 }

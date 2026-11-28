@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
 import { ZAMIN_CLASSES } from '@/data/zamin-school-data';
+import { useSchoolData } from '@/contexts/SchoolDataContext';
 
 type AttendanceStatus = 'present' | 'absent' | 'late' | 'excused';
 
@@ -83,6 +84,9 @@ function getTodayString(): string {
 
 export default function AttendancePage() {
   const t = useTranslations('attendance');
+
+  const storeClasses = useSchoolData((s) => s.classes);
+  const classesList = storeClasses.length > 0 ? storeClasses : ZAMIN_CLASSES;
 
   const [students, setStudents] = React.useState<StudentAttendance[]>(MOCK_STUDENTS);
   const [selectedDate, setSelectedDate] = React.useState(getTodayString());
@@ -150,7 +154,7 @@ export default function AttendancePage() {
             <SelectValue placeholder={t('selectClass')}>{selectedClass}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {ZAMIN_CLASSES.map((cls) => (
+            {classesList.map((cls) => (
               <SelectItem key={cls.id} value={cls.name}>{cls.name}</SelectItem>
             ))}
           </SelectContent>

@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/select';
 import { DataTable, type Column } from '@/components/shared/DataTable';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { ZAMIN_CLASSES, ZAMIN_TEACHERS } from '@/data/zamin-school-data';
+import { useSchoolData } from '@/contexts/SchoolDataContext';
 
 interface ClassItem {
   id: string;
@@ -35,14 +35,7 @@ interface ClassItem {
   classTeacher: string;
 }
 
-const INITIAL_CLASSES: ClassItem[] = ZAMIN_CLASSES.map((c, i) => ({
-  id: c.id,
-  name: c.name,
-  gradeLevel: c.gradeLevel,
-  language: c.language,
-  capacity: 25,
-  classTeacher: ZAMIN_TEACHERS[i % ZAMIN_TEACHERS.length]?.name ?? '',
-}));
+const INITIAL_CLASSES: ClassItem[] = [];
 
 const emptyClass: Omit<ClassItem, 'id'> = {
   name: '',
@@ -56,6 +49,9 @@ export default function ClassesPage() {
   const t = useTranslations('classes');
   const tc = useTranslations('common');
 
+  const storeClasses = useSchoolData((s) => s.classes);
+  const storeTeachers = useSchoolData((s) => s.teachers);
+
   const [classes, setClasses] = React.useState<ClassItem[]>(INITIAL_CLASSES);
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
@@ -64,6 +60,20 @@ export default function ClassesPage() {
   const [form, setForm] = React.useState(emptyClass);
   const [importExportOpen, setImportExportOpen] = React.useState(false);
   const [duplicateError, setDuplicateError] = React.useState('');
+
+  // Sync from store
+  React.useEffect(() => {
+    setClasses(
+      storeClasses.map((c, i) => ({
+        id: c.id,
+        name: c.name,
+        gradeLevel: c.gradeLevel,
+        language: c.language,
+        capacity: 25,
+        classTeacher: storeTeachers[i % (storeTeachers.length || 1)]?.name ?? '',
+      }))
+    );
+  }, [storeClasses, storeTeachers]);
 
   const openAdd = () => {
     setEditing(null);
@@ -248,7 +258,7 @@ export default function ClassesPage() {
                   <SelectValue>{form.classTeacher || t('selectTeacher')}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {ZAMIN_TEACHERS.map((teacher) => (
+                  {storeTeachers.map((teacher) => (
                     <SelectItem key={teacher.id} value={teacher.name}>{teacher.name}</SelectItem>
                   ))}
                 </SelectContent>

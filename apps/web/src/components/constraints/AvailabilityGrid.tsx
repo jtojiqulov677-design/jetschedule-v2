@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { cn } from 'cn';
 import { useTranslations } from 'next-intl';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { MarkerToolbar, type MarkerType } from './MarkerToolbar';
-import { ZAMIN_TEACHERS, ZAMIN_ROOMS, ZAMIN_CLASSES } from '@/data/zamin-school-data';
+import { useSchoolData } from '@/contexts/SchoolDataContext';
 import { useGridZoom } from '@/hooks/useGridZoom';
 import { ZoomToolbar } from '@/components/shared/ZoomToolbar';
 
@@ -26,12 +26,7 @@ type CellMark = 'forbidden' | 'unwanted' | 'mandatory' | null;
 type MarkMap = Record<string, CellMark>;
 
 // --- ZAMIN data mapped for the grid ---
-
-const GRID_ENTITIES: Record<EntityType, { id: string; label: string }[]> = {
-  teachers: ZAMIN_TEACHERS.map((t) => ({ id: t.id, label: t.name })),
-  rooms: ZAMIN_ROOMS.map((r) => ({ id: r.id, label: r.name })),
-  classes: ZAMIN_CLASSES.map((c) => ({ id: c.id, label: c.name })),
-};
+// Now uses store data instead of hardcoded ZAMIN data
 
 const DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
 const DAY_SHORT_KEYS = ['monShort', 'tueShort', 'wedShort', 'thuShort', 'friShort'] as const;
@@ -74,11 +69,21 @@ export function AvailabilityGrid() {
   const t = useTranslations('constraints');
   const td = useTranslations('days');
 
+  const storeTeachers = useSchoolData((s) => s.teachers);
+  const storeRooms = useSchoolData((s) => s.rooms);
+  const storeClasses = useSchoolData((s) => s.classes);
+
+  const GRID_ENTITIES: Record<EntityType, { id: string; label: string }[]> = useMemo(() => ({
+    teachers: storeTeachers.map((t) => ({ id: t.id, label: t.name })),
+    rooms: storeRooms.map((r) => ({ id: r.id, label: r.name })),
+    classes: storeClasses.map((c) => ({ id: c.id, label: c.name })),
+  }), [storeTeachers, storeRooms, storeClasses]);
+
   const [activeTab, setActiveTab] = useState<EntityType>('teachers');
   const [selectedEntity, setSelectedEntity] = useState<Record<EntityType, string>>({
-    teachers: 'zt1',
-    rooms: 'zr1',
-    classes: 'zc1',
+    teachers: storeTeachers[0]?.id ?? '',
+    rooms: storeRooms[0]?.id ?? '',
+    classes: storeClasses[0]?.id ?? '',
   });
   const [activeTool, setActiveTool] = useState<MarkerType>('forbidden');
   const [marks, setMarks] = useState<MarkMap>(buildInitialMarks);

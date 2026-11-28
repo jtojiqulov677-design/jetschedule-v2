@@ -24,7 +24,8 @@ import {
 } from '@/components/ui/select';
 import { DataTable, type Column } from '@/components/shared/DataTable';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { ZAMIN_TEACHERS, getZaminSubject } from '@/data/zamin-school-data';
+import { useSchoolData } from '@/contexts/SchoolDataContext';
+import { findSubject } from '@/stores/useSchoolStore';
 
 interface Teacher {
   id: string;
@@ -37,18 +38,6 @@ interface Teacher {
   maxHoursDay: number;
   maxHoursWeek: number;
 }
-
-const INITIAL_TEACHERS: Teacher[] = ZAMIN_TEACHERS.map((t) => ({
-  id: t.id,
-  name: t.name,
-  shortName: t.shortName,
-  subjects: t.subjects,
-  phone: '',
-  email: '',
-  employmentType: 'fullTime' as const,
-  maxHoursDay: 6,
-  maxHoursWeek: 30,
-}));
 
 const emptyTeacher: Omit<Teacher, 'id'> = {
   name: '',
@@ -65,7 +54,10 @@ export default function TeachersPage() {
   const t = useTranslations('teachers');
   const tc = useTranslations('common');
 
-  const [teachers, setTeachers] = React.useState<Teacher[]>(INITIAL_TEACHERS);
+  const storeTeachers = useSchoolData((s) => s.teachers);
+  const storeSubjects = useSchoolData((s) => s.subjects);
+
+  const [teachers, setTeachers] = React.useState<Teacher[]>([]);
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<Teacher | null>(null);
@@ -73,6 +65,23 @@ export default function TeachersPage() {
   const [form, setForm] = React.useState(emptyTeacher);
   const [importExportOpen, setImportExportOpen] = React.useState(false);
   const [duplicateError, setDuplicateError] = React.useState('');
+
+  // Sync from store
+  React.useEffect(() => {
+    setTeachers(
+      storeTeachers.map((t) => ({
+        id: t.id,
+        name: t.name,
+        shortName: t.shortName,
+        subjects: t.subjects,
+        phone: '',
+        email: '',
+        employmentType: 'fullTime' as const,
+        maxHoursDay: 6,
+        maxHoursWeek: 30,
+      }))
+    );
+  }, [storeTeachers]);
 
   const openAdd = () => {
     setEditing(null);
@@ -124,7 +133,7 @@ export default function TeachersPage() {
       render: (item) => (
         <div className="flex flex-wrap gap-1 max-w-xs">
           {item.subjects.slice(0, 3).map((sid) => {
-            const sub = getZaminSubject(sid);
+            const sub = findSubject(storeSubjects, sid);
             return sub ? (
               <Badge key={sid} variant="secondary" className="text-xs">
                 {sub.shortName}
@@ -198,7 +207,7 @@ export default function TeachersPage() {
             <div className="text-sm text-muted-foreground">{item.shortName}</div>
             <div className="flex flex-wrap gap-1 mt-1">
               {item.subjects.slice(0, 3).map((sid) => {
-                const sub = getZaminSubject(sid);
+                const sub = findSubject(storeSubjects, sid);
                 return sub ? (
                   <Badge key={sid} variant="secondary" className="text-xs">{sub.shortName}</Badge>
                 ) : null;

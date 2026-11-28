@@ -296,7 +296,11 @@
     "generateTimetable": "Создать расписание",
     "addTeacher": "Добавить учителя",
     "viewTimetable": "Просмотр расписания",
-    "manageConstraints": "Управление ограничениями"
+    "manageConstraints": "Управление ограничениями",
+    "emptyState": "Данные не введены",
+    "importDemo": "Загрузить демо-данные",
+    "startFresh": "Начать с нуля",
+    "setupPrompt": "Введите данные школы"
   },
   "constraints": {
     "title": "Ограничения",

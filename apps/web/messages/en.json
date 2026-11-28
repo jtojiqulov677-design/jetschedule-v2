@@ -296,7 +296,11 @@
     "generateTimetable": "Generate Timetable",
     "addTeacher": "Add Teacher",
     "viewTimetable": "View Timetable",
-    "manageConstraints": "Manage Constraints"
+    "manageConstraints": "Manage Constraints",
+    "emptyState": "No data entered",
+    "importDemo": "Import demo data",
+    "startFresh": "Start fresh",
+    "setupPrompt": "Enter school data"
   },
   "constraints": {
     "title": "Constraints",

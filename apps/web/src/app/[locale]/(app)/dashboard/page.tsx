@@ -18,63 +18,67 @@ import {
   Sparkles,
   TrendingUp,
   LayoutDashboard,
+  Database,
+  Rocket,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ZAMIN_TEACHERS, ZAMIN_SUBJECTS, ZAMIN_CLASSES, ZAMIN_ROOMS, ZAMIN_SCHOOL } from '@/data/zamin-school-data';
-
-const statCards = [
-  {
-    key: 'totalTeachers' as const,
-    value: ZAMIN_TEACHERS.length,
-    icon: Users,
-    gradient: 'from-blue-500/15 to-blue-600/5',
-    iconBg: 'bg-blue-500/15',
-    iconColor: 'text-blue-600',
-    border: 'border-blue-200/60 dark:border-blue-800/40',
-  },
-  {
-    key: 'totalSubjects' as const,
-    value: ZAMIN_SUBJECTS.length,
-    icon: BookOpen,
-    gradient: 'from-emerald-500/15 to-emerald-600/5',
-    iconBg: 'bg-emerald-500/15',
-    iconColor: 'text-emerald-600',
-    border: 'border-emerald-200/60 dark:border-emerald-800/40',
-  },
-  {
-    key: 'totalClasses' as const,
-    value: ZAMIN_CLASSES.length,
-    icon: School,
-    gradient: 'from-violet-500/15 to-violet-600/5',
-    iconBg: 'bg-violet-500/15',
-    iconColor: 'text-violet-600',
-    border: 'border-violet-200/60 dark:border-violet-800/40',
-  },
-  {
-    key: 'totalRooms' as const,
-    value: ZAMIN_ROOMS.length,
-    icon: DoorOpen,
-    gradient: 'from-amber-500/15 to-amber-600/5',
-    iconBg: 'bg-amber-500/15',
-    iconColor: 'text-amber-600',
-    border: 'border-amber-200/60 dark:border-amber-800/40',
-  },
-];
-
-const recentActivities = [
-  { text: 'Jadval tuzildi — Strategiya A — 94.5%', time: '2 soat oldin', icon: Calendar },
-  { text: "Yangi o'qituvchi qo'shildi: Jurayev Bobur", time: '5 soat oldin', icon: Users },
-  { text: "Cheklov qo'shildi: Matematika kuniga max 1", time: 'Kecha', icon: ShieldAlert },
-  { text: "5A sinf o'quv rejasi yangilandi", time: 'Kecha', icon: BookOpen },
-  { text: "Maktab sozlamalari o'zgartirildi", time: '2 kun oldin', icon: CheckCircle2 },
-];
+import { useSchoolData } from '@/contexts/SchoolDataContext';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function DashboardPage() {
   const t = useTranslations('dashboard');
   const params = useParams();
   const locale = params.locale as string;
+  const { user } = useAuth();
+
+  const teachers = useSchoolData((s) => s.teachers);
+  const subjects = useSchoolData((s) => s.subjects);
+  const classes = useSchoolData((s) => s.classes);
+  const rooms = useSchoolData((s) => s.rooms);
+  const schoolName = useSchoolData((s) => s.schoolName);
+  const hasData = useSchoolData((s) => s._hasData);
+  const importDemoData = useSchoolData((s) => s.importDemoData);
+
+  const statCards = [
+    {
+      key: 'totalTeachers' as const,
+      value: teachers.length,
+      icon: Users,
+      gradient: 'from-blue-500/15 to-blue-600/5',
+      iconBg: 'bg-blue-500/15',
+      iconColor: 'text-blue-600',
+      border: 'border-blue-200/60 dark:border-blue-800/40',
+    },
+    {
+      key: 'totalSubjects' as const,
+      value: subjects.length,
+      icon: BookOpen,
+      gradient: 'from-emerald-500/15 to-emerald-600/5',
+      iconBg: 'bg-emerald-500/15',
+      iconColor: 'text-emerald-600',
+      border: 'border-emerald-200/60 dark:border-emerald-800/40',
+    },
+    {
+      key: 'totalClasses' as const,
+      value: classes.length,
+      icon: School,
+      gradient: 'from-violet-500/15 to-violet-600/5',
+      iconBg: 'bg-violet-500/15',
+      iconColor: 'text-violet-600',
+      border: 'border-violet-200/60 dark:border-violet-800/40',
+    },
+    {
+      key: 'totalRooms' as const,
+      value: rooms.length,
+      icon: DoorOpen,
+      gradient: 'from-amber-500/15 to-amber-600/5',
+      iconBg: 'bg-amber-500/15',
+      iconColor: 'text-amber-600',
+      border: 'border-amber-200/60 dark:border-amber-800/40',
+    },
+  ];
 
   const quickActions = [
     {
@@ -119,6 +123,95 @@ export default function DashboardPage() {
     day: 'numeric',
   });
 
+  const displaySchoolName = schoolName || user?.schoolName || 'JetSchedule';
+
+  // ── Empty state: user has no data yet ──
+  if (!hasData) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-8 p-2 pt-12">
+        <div className="text-center space-y-3">
+          <Database className="size-16 mx-auto text-muted-foreground/40" />
+          <h1 className="text-2xl font-bold">Ma&apos;lumotlar kiritilmagan</h1>
+          <p className="text-muted-foreground max-w-md mx-auto">
+            Maktab ma&apos;lumotlarini kiriting yoki demo ma&apos;lumotlarni yuklang
+          </p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          {/* Import Demo Data */}
+          <Card className="border-2 border-dashed border-indigo-300 hover:border-indigo-400 transition-colors cursor-pointer"
+            onClick={() => importDemoData()}>
+            <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500/10">
+                <Rocket className="h-7 w-7 text-indigo-600" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-lg">Demo ma&apos;lumotlarni yuklash</h3>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Zamin xususiy maktabi ma&apos;lumotlari (36 o&apos;qituvchi, 34 fan, 22 sinf, 7 xona)
+                </p>
+              </div>
+              <Button className="w-full">
+                <Sparkles className="size-4 mr-1" />
+                Demo ma&apos;lumotlarni yuklash
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Start Fresh */}
+          <Card className="border-2 border-dashed hover:border-foreground/20 transition-colors">
+            <CardContent className="flex flex-col items-center gap-4 p-8 text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10">
+                <Plus className="h-7 w-7 text-emerald-600" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-lg">Noldan boshlash</h3>
+                <p className="text-sm text-muted-foreground mt-1">
+                  O&apos;qituvchilar, fanlar, sinflar va xonalarni o&apos;zingiz kiriting
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-2 w-full">
+                <Link href={`/${locale}/teachers`}>
+                  <Button variant="outline" className="w-full" size="sm">
+                    <Users className="size-3.5 mr-1" />
+                    O&apos;qituvchilar
+                  </Button>
+                </Link>
+                <Link href={`/${locale}/subjects`}>
+                  <Button variant="outline" className="w-full" size="sm">
+                    <BookOpen className="size-3.5 mr-1" />
+                    Fanlar
+                  </Button>
+                </Link>
+                <Link href={`/${locale}/classes`}>
+                  <Button variant="outline" className="w-full" size="sm">
+                    <School className="size-3.5 mr-1" />
+                    Sinflar
+                  </Button>
+                </Link>
+                <Link href={`/${locale}/rooms`}>
+                  <Button variant="outline" className="w-full" size="sm">
+                    <DoorOpen className="size-3.5 mr-1" />
+                    Xonalar
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Normal dashboard (user has data) ──
+  const recentActivities = [
+    { text: 'Jadval tuzildi — Strategiya A — 94.5%', time: '2 soat oldin', icon: Calendar },
+    { text: "Yangi o'qituvchi qo'shildi: Jurayev Bobur", time: '5 soat oldin', icon: Users },
+    { text: "Cheklov qo'shildi: Matematika kuniga max 1", time: 'Kecha', icon: ShieldAlert },
+    { text: "5A sinf o'quv rejasi yangilandi", time: 'Kecha', icon: BookOpen },
+    { text: "Maktab sozlamalari o'zgartirildi", time: '2 kun oldin', icon: CheckCircle2 },
+  ];
+
   return (
     <div className="mx-auto max-w-7xl space-y-8 p-2">
       {/* Hero Section */}
@@ -129,7 +222,7 @@ export default function DashboardPage() {
             <Sparkles className="h-5 w-5 text-yellow-200" />
             <span className="text-sm font-medium text-white/80">{dateStr}</span>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight">{ZAMIN_SCHOOL.fullName}</h1>
+          <h1 className="text-3xl font-bold tracking-tight">{displaySchoolName}</h1>
           <p className="mt-2 text-base text-white/80 max-w-lg">
             {t('schoolOverview')}
           </p>

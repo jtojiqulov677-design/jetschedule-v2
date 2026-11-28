@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/dialog';
 import { DataTable, type Column } from '@/components/shared/DataTable';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { ZAMIN_SUBJECTS } from '@/data/zamin-school-data';
+import { useSchoolData } from '@/contexts/SchoolDataContext';
 
 interface Subject {
   id: string;
@@ -31,12 +31,7 @@ const PRESET_COLORS = [
   '#06B6D4', '#EF4444', '#F472B6', '#FB923C',
 ];
 
-const INITIAL_SUBJECTS: Subject[] = ZAMIN_SUBJECTS.map((s) => ({
-  id: s.id,
-  name: s.name,
-  shortName: s.shortName,
-  color: s.color,
-}));
+const INITIAL_SUBJECTS: Subject[] = [];
 
 const emptySubject: Omit<Subject, 'id'> = {
   name: '',
@@ -48,6 +43,8 @@ export default function SubjectsPage() {
   const t = useTranslations('subjects');
   const tc = useTranslations('common');
 
+  const storeSubjects = useSchoolData((s) => s.subjects);
+
   const [subjects, setSubjects] = React.useState<Subject[]>(INITIAL_SUBJECTS);
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
@@ -56,6 +53,18 @@ export default function SubjectsPage() {
   const [form, setForm] = React.useState(emptySubject);
   const [importExportOpen, setImportExportOpen] = React.useState(false);
   const [duplicateError, setDuplicateError] = React.useState('');
+
+  // Sync from store
+  React.useEffect(() => {
+    setSubjects(
+      storeSubjects.map((s) => ({
+        id: s.id,
+        name: s.name,
+        shortName: s.shortName,
+        color: s.color,
+      }))
+    );
+  }, [storeSubjects]);
 
   const openAdd = () => {
     setEditing(null);

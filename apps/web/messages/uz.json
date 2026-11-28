@@ -296,7 +296,11 @@
     "generateTimetable": "Jadval tuzish",
     "addTeacher": "O'qituvchi qo'shish",
     "viewTimetable": "Jadvalni ko'rish",
-    "manageConstraints": "Cheklovlarni boshqarish"
+    "manageConstraints": "Cheklovlarni boshqarish",
+    "emptyState": "Ma'lumotlar kiritilmagan",
+    "importDemo": "Demo ma'lumotlarni yuklash",
+    "startFresh": "Noldan boshlash",
+    "setupPrompt": "Maktab ma'lumotlarini kiriting"
   },
   "constraints": {
     "title": "Cheklovlar",

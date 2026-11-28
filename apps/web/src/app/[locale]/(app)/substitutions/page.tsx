@@ -50,6 +50,7 @@ import {
   getZaminTeacher,
   getZaminSubject,
 } from '@/data/zamin-school-data';
+import { useSchoolData } from '@/contexts/SchoolDataContext';
 
 // ─── Helpers ──────────────────────────────────────────
 
@@ -159,6 +160,9 @@ const statusConfig: Record<StatusType, { icon: React.ElementType; className: str
 export default function SubstitutionsPage() {
   const t = useTranslations('substitutions');
   const tc = useTranslations('common');
+
+  const storeTeachers = useSchoolData((s) => s.teachers);
+  const teachersList = storeTeachers.length > 0 ? storeTeachers : ZAMIN_TEACHERS;
 
   const [dateFilter, setDateFilter] = React.useState<'today' | 'tomorrow' | 'custom'>('today');
   const [absences, setAbsences] = React.useState<Absence[]>(INITIAL_ABSENCES);
@@ -584,7 +588,7 @@ export default function SubstitutionsPage() {
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {ZAMIN_TEACHERS.map((teacher) => (
+                  {teachersList.map((teacher) => (
                     <SelectItem key={teacher.id} value={teacher.id}>
                       {teacher.name}
                     </SelectItem>

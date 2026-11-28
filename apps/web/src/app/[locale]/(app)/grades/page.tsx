@@ -28,6 +28,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { ZAMIN_CLASSES, ZAMIN_SUBJECTS } from '@/data/zamin-school-data';
+import { useSchoolData } from '@/contexts/SchoolDataContext';
 
 // ── Types ──────────────────────────────────────────────────────
 
@@ -121,6 +122,11 @@ function computeAverage(grades: Record<string, GradeCell | null>): number {
 export default function GradesPage() {
   const t = useTranslations('grades');
 
+  const storeClasses = useSchoolData((s) => s.classes);
+  const storeSubjects = useSchoolData((s) => s.subjects);
+  const classesList = storeClasses.length > 0 ? storeClasses : ZAMIN_CLASSES;
+  const subjectsList = storeSubjects.length > 0 ? storeSubjects : ZAMIN_SUBJECTS;
+
   const [activeTab, setActiveTab] = React.useState('grades');
   const [selectedClass, setSelectedClass] = React.useState('5A uz');
   const [selectedSubject, setSelectedSubject] = React.useState('zs1');
@@ -170,11 +176,11 @@ export default function GradesPage() {
     setEditingCell(null);
   };
 
-  const selectedSubjectObj = ZAMIN_SUBJECTS.find((s) => s.id === selectedSubject);
+  const selectedSubjectObj = subjectsList.find((s) => s.id === selectedSubject);
 
   const addHomework = () => {
     if (!newHwTitle.trim() || !newHwDue) return;
-    const sub = ZAMIN_SUBJECTS.find((s) => s.name === newHwSubject);
+    const sub = subjectsList.find((s) => s.name === newHwSubject);
     const newItem: HomeworkItem = {
       id: String(Date.now()),
       title: newHwTitle,
@@ -233,7 +239,7 @@ export default function GradesPage() {
                 <SelectValue>{selectedClass} sinf</SelectValue>
               </SelectTrigger>
               <SelectContent>
-                {ZAMIN_CLASSES.map((cls) => (
+                {classesList.map((cls) => (
                   <SelectItem key={cls.id} value={cls.name}>{cls.name} sinf</SelectItem>
                 ))}
               </SelectContent>
@@ -245,7 +251,7 @@ export default function GradesPage() {
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                {ZAMIN_SUBJECTS.map((s) => (
+                {subjectsList.map((s) => (
                   <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
                 ))}
               </SelectContent>
@@ -371,7 +377,7 @@ export default function GradesPage() {
                           <SelectValue>{newHwSubject}</SelectValue>
                         </SelectTrigger>
                         <SelectContent>
-                          {ZAMIN_SUBJECTS.slice(0, 12).map((s) => (
+                          {subjectsList.slice(0, 12).map((s) => (
                             <SelectItem key={s.id} value={s.name}>{s.name}</SelectItem>
                           ))}
                         </SelectContent>
@@ -384,7 +390,7 @@ export default function GradesPage() {
                           <SelectValue>{newHwClass}</SelectValue>
                         </SelectTrigger>
                         <SelectContent>
-                          {ZAMIN_CLASSES.map((cls) => (
+                          {classesList.map((cls) => (
                             <SelectItem key={cls.id} value={cls.name}>{cls.name}</SelectItem>
                           ))}
                         </SelectContent>

@@ -11,7 +11,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Plus, Bell } from 'lucide-react';
-import { ZAMIN_BELL_SCHEDULE } from '@/data/zamin-school-data';
+import { useSchoolData } from '@/contexts/SchoolDataContext';
 
 type PeriodType = 'lesson' | 'break' | 'lunch';
 
@@ -31,21 +31,7 @@ interface BellSchedule {
   periods: Period[];
 }
 
-const ZAMIN_SCHEDULE: BellSchedule[] = [
-  {
-    id: '1',
-    name: 'Zamin — Asosiy jadval',
-    isDefault: true,
-    periods: ZAMIN_BELL_SCHEDULE.map((p) => ({
-      id: p.id,
-      order: p.order,
-      label: p.label,
-      startTime: p.startTime,
-      endTime: p.endTime,
-      type: p.type,
-    })),
-  },
-];
+const ZAMIN_SCHEDULE: BellSchedule[] = [];
 
 const TYPE_STYLES: Record<PeriodType, string> = {
   lesson: 'bg-background',
@@ -62,7 +48,26 @@ const TYPE_BADGE_VARIANT: Record<PeriodType, 'default' | 'secondary' | 'outline'
 export function BellScheduleTab() {
   const t = useTranslations('settings');
 
-  const [schedules, setSchedules] = useState<BellSchedule[]>(ZAMIN_SCHEDULE);
+  const storeBell = useSchoolData((s) => s.bellSchedule);
+
+  const [schedules, setSchedules] = useState<BellSchedule[]>(() => {
+    if (storeBell.length > 0) {
+      return [{
+        id: '1',
+        name: 'Asosiy jadval',
+        isDefault: true,
+        periods: storeBell.map((p) => ({
+          id: p.id,
+          order: p.order,
+          label: p.label,
+          startTime: p.startTime,
+          endTime: p.endTime,
+          type: p.type as PeriodType,
+        })),
+      }];
+    }
+    return ZAMIN_SCHEDULE;
+  });
 
   const addSchedule = () => {
     const newSchedule: BellSchedule = {
