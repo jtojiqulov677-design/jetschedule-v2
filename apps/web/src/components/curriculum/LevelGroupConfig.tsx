@@ -28,14 +28,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import {
-  ZAMIN_SUBJECTS,
-  ZAMIN_TEACHERS,
-  ZAMIN_CLASSES,
-  getZaminSubject,
-  getZaminTeacher,
-  getZaminClass,
-} from '@/data/zamin-school-data';
+import { useSchoolData } from '@/contexts/SchoolDataContext';
+import { findSubject, findTeacher } from '@/stores/useSchoolStore';
 
 // ── Types ──────────────────────────────────────────────────
 export interface LevelGroupLevel {
@@ -118,7 +112,11 @@ export function LevelGroupConfig() {
   const t = useTranslations('curriculum');
   const tc = useTranslations('common');
 
-  const [groups, setGroups] = React.useState<LevelGroup[]>(DEFAULT_LEVEL_GROUPS);
+  const storeSubjects = useSchoolData((s) => s.subjects);
+  const storeTeachers = useSchoolData((s) => s.teachers);
+  const storeClasses = useSchoolData((s) => s.classes);
+
+  const [groups, setGroups] = React.useState<LevelGroup[]>([]);
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<LevelGroup | null>(null);
@@ -221,9 +219,9 @@ export function LevelGroupConfig() {
       {/* Group cards */}
       <div className="grid gap-4 sm:grid-cols-1 lg:grid-cols-2">
         {groups.map((group) => {
-          const subject = getZaminSubject(group.subjectId);
+          const subject = findSubject(storeSubjects, group.subjectId);
           const classNames = group.classIds
-            .map((id) => getZaminClass(id)?.name)
+            .map((id) => storeClasses.find((c) => c.id === id)?.name)
             .filter(Boolean);
 
           return (
@@ -306,7 +304,7 @@ export function LevelGroupConfig() {
                     </thead>
                     <tbody>
                       {group.levels.map((level, idx) => {
-                        const teacher = getZaminTeacher(level.teacherId);
+                        const teacher = findTeacher(storeTeachers, level.teacherId);
                         return (
                           <tr
                             key={idx}
@@ -360,12 +358,12 @@ export function LevelGroupConfig() {
               >
                 <SelectTrigger className="w-full">
                   <SelectValue>
-                    {ZAMIN_SUBJECTS.find((s) => s.id === form.subjectId)?.name ??
+                    {storeSubjects.find((s) => s.id === form.subjectId)?.name ??
                       t('selectSubject')}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  {ZAMIN_SUBJECTS.map((s) => (
+                  {storeSubjects.map((s) => (
                     <SelectItem key={s.id} value={s.id}>
                       <span
                         className="inline-block size-2.5 rounded-full mr-1.5"
@@ -384,7 +382,7 @@ export function LevelGroupConfig() {
               {form.classIds.length > 0 && (
                 <div className="flex flex-wrap gap-1 mb-2">
                   {form.classIds.map((cid) => {
-                    const cls = getZaminClass(cid);
+                    const cls = storeClasses.find((c) => c.id === cid);
                     return (
                       <Badge key={cid} variant="secondary" className="gap-1 pr-1">
                         {cls?.name ?? cid}
@@ -401,7 +399,7 @@ export function LevelGroupConfig() {
                 </div>
               )}
               <div className="max-h-36 overflow-y-auto border rounded-md p-2 space-y-1">
-                {ZAMIN_CLASSES.map((cls) => {
+                {storeClasses.map((cls) => {
                   const checked = form.classIds.includes(cls.id);
                   return (
                     <label
@@ -417,7 +415,7 @@ export function LevelGroupConfig() {
                       <span className="text-sm">
                         {cls.name}
                         <span className="text-xs text-muted-foreground ml-1">
-                          ({cls.language})
+                          ({(cls as { language?: string }).language ?? ''})
                         </span>
                       </span>
                     </label>
@@ -459,12 +457,12 @@ export function LevelGroupConfig() {
                   >
                     <SelectTrigger className="flex-1">
                       <SelectValue>
-                        {ZAMIN_TEACHERS.find((te) => te.id === level.teacherId)
+                        {storeTeachers.find((te) => te.id === level.teacherId)
                           ?.name ?? t('selectTeacher')}
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      {ZAMIN_TEACHERS.map((te) => (
+                      {storeTeachers.map((te) => (
                         <SelectItem key={te.id} value={te.id}>
                           {te.name}
                         </SelectItem>

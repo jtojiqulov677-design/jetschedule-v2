@@ -19,98 +19,7 @@ import {
 import { AvailabilityGrid } from '@/components/constraints/AvailabilityGrid';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 
-// --- ZAMIN constraints data ---
-
-const ZAMIN_CONSTRAINTS: Constraint[] = [
-  {
-    id: '1',
-    constraintType: 'teacher_unavailable',
-    category: 'availability',
-    targetType: 'teacher',
-    targetName: 'Z.Zaripova — Dushanba band',
-    weight: 100,
-    active: true,
-    description: "Z.Zaripova (zt1) dushanba kuni dars o'tmaydi",
-    parameters: { days: [0], periods: [] },
-  },
-  {
-    id: '2',
-    constraintType: 'room_unavailable',
-    category: 'availability',
-    targetType: 'room',
-    targetName: 'Sport zal — Juma band',
-    weight: 100,
-    active: true,
-    description: "Sport zal (zr6) juma kuni band",
-    parameters: { days: [4], periods: [] },
-  },
-  {
-    id: '3',
-    constraintType: 'subject_max_per_day',
-    category: 'subject',
-    targetType: 'subject',
-    targetName: 'Matematika — kuniga max 2',
-    weight: 90,
-    active: true,
-    description: 'Matematika/SAT (zs1) kuniga 2 martadan oshmasin',
-    parameters: { maxValue: 2 },
-  },
-  {
-    id: '4',
-    constraintType: 'max_consecutive_lessons',
-    category: 'general',
-    targetType: 'global',
-    targetName: 'Ketma-ket max 4 dars',
-    weight: 100,
-    active: true,
-    description: 'Ketma-ket 4 darsdan oshmasin',
-    parameters: { maxValue: 4 },
-  },
-  {
-    id: '5',
-    constraintType: 'max_gaps_per_day',
-    category: 'general',
-    targetType: 'global',
-    targetName: "Umumiy — max 1 bo'sh soat",
-    weight: 75,
-    active: true,
-    description: "Kuniga 1 dan ortiq bo'sh soat bo'lmasin",
-    parameters: { maxValue: 1 },
-  },
-  {
-    id: '6',
-    constraintType: 'room_requirement',
-    category: 'room',
-    targetType: 'subject',
-    targetName: 'Jismoniy tarbiya → Sport zal',
-    weight: 100,
-    active: true,
-    description: "Jismoniy tarbiya (zs5) faqat Sport zal (zr6) da o'tiladi",
-    parameters: { roomType: 'Sport zal' },
-  },
-  {
-    id: '7',
-    constraintType: 'room_requirement',
-    category: 'room',
-    targetType: 'subject',
-    targetName: 'C++ → IT xona 202',
-    weight: 100,
-    active: true,
-    description: "C++ (zs18) faqat 202-xona IT (zr5) da o'tiladi",
-    parameters: { roomType: '202-xona (IT)' },
-  },
-  {
-    id: '8',
-    constraintType: 'teacher_unavailable',
-    category: 'availability',
-    targetType: 'teacher',
-    targetName: 'F.Otamurodov — Seshanba 7-8',
-    weight: 100,
-    active: true,
-    description: 'F.Otamurodov (zt15) seshanba kuni 7-8 darsda band',
-    parameters: { days: [1], periods: [6, 7] },
-  },
-];
+// Start with empty constraints — users add their own
 
 const CATEGORY_FILTERS: Array<{ key: ConstraintCategory | 'all'; labelKey: string }> = [
   { key: 'all', labelKey: 'all' },
@@ -127,7 +36,7 @@ export default function ConstraintsPage() {
   const t = useTranslations('constraints');
   const tc = useTranslations('common');
 
-  const [constraints, setConstraints] = React.useState<Constraint[]>(ZAMIN_CONSTRAINTS);
+  const [constraints, setConstraints] = React.useState<Constraint[]>([]);
   const [categoryFilter, setCategoryFilter] = React.useState<ConstraintCategory | 'all'>('all');
   const [addOpen, setAddOpen] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);

@@ -44,13 +44,8 @@ import {
   SuggestionPanel,
   type AffectedLesson,
 } from '@/components/substitutions/SuggestionPanel';
-import {
-  ZAMIN_TEACHERS,
-  ZAMIN_SUBJECTS,
-  getZaminTeacher,
-  getZaminSubject,
-} from '@/data/zamin-school-data';
 import { useSchoolData } from '@/contexts/SchoolDataContext';
+import { findSubject, findTeacher } from '@/stores/useSchoolStore';
 
 // ─── Helpers ──────────────────────────────────────────
 
@@ -162,7 +157,8 @@ export default function SubstitutionsPage() {
   const tc = useTranslations('common');
 
   const storeTeachers = useSchoolData((s) => s.teachers);
-  const teachersList = storeTeachers.length > 0 ? storeTeachers : ZAMIN_TEACHERS;
+  const storeSubjects = useSchoolData((s) => s.subjects);
+  const teachersList = storeTeachers;
 
   const [dateFilter, setDateFilter] = React.useState<'today' | 'tomorrow' | 'custom'>('today');
   const [absences, setAbsences] = React.useState<Absence[]>(INITIAL_ABSENCES);
@@ -239,7 +235,7 @@ export default function SubstitutionsPage() {
     return related.map((s) => {
       const suggestion = SUGGESTIONS_MAP[s.id];
       if (suggestion) return suggestion;
-      const subject = getZaminSubject(s.subjectId);
+      const subject = findSubject(storeSubjects, s.subjectId);
       return {
         id: s.id,
         period: s.period,
@@ -372,7 +368,7 @@ export default function SubstitutionsPage() {
             </Card>
           ) : (
             todayAbsences.map((absence) => {
-              const teacher = getZaminTeacher(absence.teacherId);
+              const teacher = findTeacher(storeTeachers, absence.teacherId);
               const relatedSubs = substitutions.filter(
                 (s) => s.absenceId === absence.id
               );
@@ -449,9 +445,9 @@ export default function SubstitutionsPage() {
                   <span />
                 </div>
                 {todaySubs.map((sub) => {
-                  const subject = getZaminSubject(sub.subjectId);
-                  const original = getZaminTeacher(sub.originalTeacherId);
-                  const substitute = sub.substituteTeacherId ? getZaminTeacher(sub.substituteTeacherId) : null;
+                  const subject = findSubject(storeSubjects, sub.subjectId);
+                  const original = findTeacher(storeTeachers, sub.originalTeacherId);
+                  const substitute = sub.substituteTeacherId ? findTeacher(storeTeachers, sub.substituteTeacherId) : null;
                   const statusCfg = statusConfig[sub.status];
                   const StatusIcon = statusCfg.icon;
 
@@ -518,9 +514,9 @@ export default function SubstitutionsPage() {
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{t('yesterday')}</p>
               <div className="rounded-xl border overflow-hidden opacity-70">
                 {yesterdaySubs.map((sub) => {
-                  const subject = getZaminSubject(sub.subjectId);
-                  const original = getZaminTeacher(sub.originalTeacherId);
-                  const substitute = sub.substituteTeacherId ? getZaminTeacher(sub.substituteTeacherId) : null;
+                  const subject = findSubject(storeSubjects, sub.subjectId);
+                  const original = findTeacher(storeTeachers, sub.originalTeacherId);
+                  const substitute = sub.substituteTeacherId ? findTeacher(storeTeachers, sub.substituteTeacherId) : null;
                   const statusCfg = statusConfig[sub.status];
                   const StatusIcon = statusCfg.icon;
 
@@ -584,7 +580,7 @@ export default function SubstitutionsPage() {
               >
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder={t('selectTeacher')}>
-                    {ZAMIN_TEACHERS.find((te) => te.id === form.teacherId)?.name ?? ''}
+                    {teachersList.find((te) => te.id === form.teacherId)?.name ?? ''}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>

@@ -11,12 +11,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import {
-  ZAMIN_SUBJECTS,
-  ZAMIN_TEACHERS,
-  getZaminSubject,
-  getZaminTeacher,
-} from '@/data/zamin-school-data';
+import { useSchoolData } from '@/contexts/SchoolDataContext';
+import { findSubject, findTeacher } from '@/stores/useSchoolStore';
 
 // ── Types ──────────────────────────────────────────────────
 export interface TeamTeachingRule {
@@ -73,8 +69,11 @@ const DEFAULT_RULES: TeamTeachingRule[] = [
 export function TeamTeachingConfig() {
   const t = useTranslations('curriculum');
 
-  const [rules, setRules] = React.useState<TeamTeachingRule[]>(DEFAULT_RULES);
+  const [rules, setRules] = React.useState<TeamTeachingRule[]>([]);
   const [expanded, setExpanded] = React.useState(true);
+
+  const storeSubjects = useSchoolData((s) => s.subjects);
+  const storeTeachers = useSchoolData((s) => s.teachers);
 
   const toggleRule = (id: string) => {
     setRules((prev) =>
@@ -89,7 +88,7 @@ export function TeamTeachingConfig() {
   const addRule = () => {
     const newRule: TeamTeachingRule = {
       id: `ttr_${Date.now()}`,
-      subjectId: ZAMIN_SUBJECTS[0]?.id ?? '',
+      subjectId: storeSubjects[0]?.id ?? '',
       teacherIds: [],
       gradeMin: 1,
       gradeMax: 11,
@@ -132,9 +131,9 @@ export function TeamTeachingConfig() {
         <CardContent>
           <div className="space-y-3">
             {rules.map((rule) => {
-              const subject = getZaminSubject(rule.subjectId);
+              const subject = findSubject(storeSubjects, rule.subjectId);
               const teachers = rule.teacherIds
-                .map((tid) => getZaminTeacher(tid))
+                .map((tid) => findTeacher(storeTeachers, tid))
                 .filter(Boolean);
 
               return (

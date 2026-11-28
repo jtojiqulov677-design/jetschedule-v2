@@ -27,7 +27,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { ZAMIN_CLASSES, ZAMIN_SUBJECTS } from '@/data/zamin-school-data';
 import { useSchoolData } from '@/contexts/SchoolDataContext';
 
 // ── Types ──────────────────────────────────────────────────────
@@ -122,10 +121,8 @@ function computeAverage(grades: Record<string, GradeCell | null>): number {
 export default function GradesPage() {
   const t = useTranslations('grades');
 
-  const storeClasses = useSchoolData((s) => s.classes);
-  const storeSubjects = useSchoolData((s) => s.subjects);
-  const classesList = storeClasses.length > 0 ? storeClasses : ZAMIN_CLASSES;
-  const subjectsList = storeSubjects.length > 0 ? storeSubjects : ZAMIN_SUBJECTS;
+  const classesList = useSchoolData((s) => s.classes);
+  const subjectsList = useSchoolData((s) => s.subjects);
 
   const [activeTab, setActiveTab] = React.useState('grades');
   const [selectedClass, setSelectedClass] = React.useState('5A uz');
