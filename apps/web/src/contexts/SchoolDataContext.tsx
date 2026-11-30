@@ -232,8 +232,10 @@ export function SchoolDataProvider({ children }: { children: React.ReactNode }) 
         body: JSON.stringify(data),
       });
       setTeachers((prev) => prev.map((x) => (x.id === id ? updated : x)));
-    } catch { /* keep optimistic state */ }
-  }, []);
+    } catch {
+      void refreshData(); // not saved: show what is really stored
+    }
+  }, [refreshData]);
 
   const deleteTeacher = React.useCallback(async (id: string) => {
     const backup = teachers;
@@ -270,8 +272,10 @@ export function SchoolDataProvider({ children }: { children: React.ReactNode }) 
         body: JSON.stringify(data),
       });
       setSubjects((prev) => prev.map((x) => (x.id === id ? updated : x)));
-    } catch { /* keep optimistic */ }
-  }, []);
+    } catch {
+      void refreshData(); // not saved: show what is really stored
+    }
+  }, [refreshData]);
 
   const deleteSubject = React.useCallback(async (id: string) => {
     const backup = subjects;
@@ -308,8 +312,10 @@ export function SchoolDataProvider({ children }: { children: React.ReactNode }) 
         body: JSON.stringify(data),
       });
       setClasses((prev) => prev.map((x) => (x.id === id ? updated : x)));
-    } catch { /* keep optimistic */ }
-  }, []);
+    } catch {
+      void refreshData(); // not saved: show what is really stored
+    }
+  }, [refreshData]);
 
   const deleteClass = React.useCallback(async (id: string) => {
     const backup = classes;
@@ -346,8 +352,10 @@ export function SchoolDataProvider({ children }: { children: React.ReactNode }) 
         body: JSON.stringify(data),
       });
       setRooms((prev) => prev.map((x) => (x.id === id ? updated : x)));
-    } catch { /* keep optimistic */ }
-  }, []);
+    } catch {
+      void refreshData(); // not saved: show what is really stored
+    }
+  }, [refreshData]);
 
   const deleteRoom = React.useCallback(async (id: string) => {
     const backup = rooms;
@@ -370,8 +378,10 @@ export function SchoolDataProvider({ children }: { children: React.ReactNode }) 
       });
       setBellScheduleState(updated);
       setHasData(true);
-    } catch { /* keep optimistic */ }
-  }, []);
+    } catch {
+      void refreshData(); // not saved: show what is really stored
+    }
+  }, [refreshData]);
 
   // ── Import Demo ──
   const importDemoData = React.useCallback(async () => {
@@ -392,39 +402,53 @@ export function SchoolDataProvider({ children }: { children: React.ReactNode }) 
       const subjectMapping: Record<number, string[]> = {
         0: [createdSubjects[0]?.id, createdSubjects[1]?.id].filter(Boolean) as string[],
         1: [createdSubjects[0]?.id].filter(Boolean) as string[],
-        2: [createdSubjects[2]?.id, createdSubjects[3]?.id].filter(Boolean) as string[],
+        2: [createdSubjects[2]?.id].filter(Boolean) as string[],
         3: [createdSubjects[4]?.id].filter(Boolean) as string[],
         4: [createdSubjects[5]?.id].filter(Boolean) as string[],
         5: [createdSubjects[6]?.id].filter(Boolean) as string[],
         6: [createdSubjects[7]?.id].filter(Boolean) as string[],
         7: [createdSubjects[8]?.id].filter(Boolean) as string[],
-        8: [createdSubjects[9]?.id].filter(Boolean) as string[],
+        8: [createdSubjects[9]?.id, createdSubjects[3]?.id].filter(Boolean) as string[],
         9: [createdSubjects[4]?.id, createdSubjects[6]?.id].filter(Boolean) as string[],
       };
 
+      const post = <T,>(url: string, body: unknown) =>
+        apiFetch<T>(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+      const createdTeachers: Teacher[] = [];
       for (let i = 0; i < DEMO_TEACHERS.length; i++) {
-        await apiFetch('/api/teachers', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...DEMO_TEACHERS[i], subjects: subjectMapping[i] || [] }),
-        });
+        createdTeachers.push(await post<Teacher>('/api/teachers', { ...DEMO_TEACHERS[i], subjects: subjectMapping[i] || [] }));
       }
 
-      for (const c of DEMO_CLASSES) {
-        await apiFetch('/api/classes', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(c),
-        });
-      }
+      const createdClasses: SchoolClass[] = [];
+      for (const c of DEMO_CLASSES) createdClasses.push(await post<SchoolClass>('/api/classes', c));
 
-      for (const r of DEMO_ROOMS) {
-        await apiFetch('/api/rooms', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(r),
+      for (const r of DEMO_ROOMS) await post('/api/rooms', r);
+
+      // A small curriculum, so the timetable can be generated straight away.
+      const S = (name: string) => createdSubjects.find((x) => x.name === name)?.id ?? '';
+      const T = (i: number) => createdTeachers[i]?.id ?? '';
+      const C = (name: string) => createdClasses.find((x) => x.name === name)?.id ?? '';
+      const activity = (subject: string, classNames: string[], teacherIdx: number[], perWeek: number, extra: Record<string, unknown> = {}) =>
+        post('/api/activities', {
+          subjectId: S(subject), classIds: classNames.map(C), teacherIds: teacherIdx.map(T), perWeek, duration: 1, ...extra,
         });
-      }
+      const primary = ['1A', '2A', '3A'];
+      const upper = ['5A', '5B', '7A', '9A', '11A'];
+      for (const c of primary) await activity('Matematika', [c], [1], 5);
+      for (const c of ['5A', '5B']) await activity('Matematika', [c], [0], 5);
+      for (const c of ['7A', '9A']) await activity('Algebra', [c], [0], 4);
+      await activity('Algebra', ['11A'], [0], 3, { durations: [2, 1, 1] }); // one double lesson and two single ones
+      for (const c of [...primary, ...upper]) await activity('Ona tili', [c], [2], 3);
+      for (const c of primary) await activity("O'qish", [c], [8], 3);
+      for (const c of ['1A', '2A', '3A', '5A', '5B']) await activity('Ingliz tili', [c], [3], 3);
+      for (const c of ['7A', '9A', '11A']) await activity('Ingliz tili', [c], [9], 3);
+      for (const c of upper) await activity('Tarix', [c], [4], 2);
+      for (const c of upper) await activity('Geografiya', [c], [8], 2);
+      for (const c of [...primary, '7A', '9A', '11A']) await activity('Jismoniy tarbiya', [c], [5], 2, { roomType: 'gym' });
+      await activity('Jismoniy tarbiya', ['5A', '5B'], [5, 9], 2, { roomType: 'gym' }); // two classes, two teachers
+      for (const c of upper) await activity('Informatika', [c], [6], c === '9A' || c === '11A' ? 2 : 1, { roomType: 'it-lab' });
+      for (const c of ['1A', '2A', '3A', '5A', '5B']) await activity('Musiqa', [c], [7], 1);
 
       await apiFetch('/api/bell-schedule', {
         method: 'PUT',

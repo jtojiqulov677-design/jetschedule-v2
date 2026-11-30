@@ -6,6 +6,27 @@ import { Header } from './Header';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { SchoolDataProvider } from '@/contexts/SchoolDataContext';
+import { AccessGate } from './AccessGate';
+
+const SIDEBAR_KEY = 'sidebar-collapsed';
+const SIDEBAR_EVENT = 'jet-sidebar-change';
+
+function readSidebar() {
+  try {
+    return localStorage.getItem(SIDEBAR_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function subscribeSidebar(onChange: () => void) {
+  window.addEventListener('storage', onChange);
+  window.addEventListener(SIDEBAR_EVENT, onChange);
+  return () => {
+    window.removeEventListener('storage', onChange);
+    window.removeEventListener(SIDEBAR_EVENT, onChange);
+  };
+}
 
 export function AppShell({
   children,
@@ -14,23 +35,24 @@ export function AppShell({
   children: React.ReactNode;
   locale: string;
 }) {
-  const [sidebarCollapsed, setSidebarCollapsed] = React.useState(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('sidebar-collapsed') === 'true';
-    }
-    return false;
-  });
+  // The saved choice lives in the browser, so the server always renders the open
+  // sidebar and the browser switches to the saved state right after loading.
+  // (Reading localStorage during the first render made server and browser HTML
+  // differ, and React then threw the whole page away and rebuilt it.)
+  const sidebarCollapsed = React.useSyncExternalStore(subscribeSidebar, readSidebar, () => false);
 
   const toggleSidebar = React.useCallback(() => {
-    setSidebarCollapsed((prev) => {
-      const next = !prev;
-      localStorage.setItem('sidebar-collapsed', String(next));
-      return next;
-    });
+    try {
+      localStorage.setItem(SIDEBAR_KEY, String(!readSidebar()));
+    } catch {
+      /* private mode: nothing to remember */
+    }
+    window.dispatchEvent(new Event(SIDEBAR_EVENT));
   }, []);
 
   return (
     <AuthProvider>
+      <AccessGate locale={locale}>
       <SchoolDataProvider>
       <TooltipProvider>
         <div className="flex h-screen w-full max-w-full overflow-hidden">
@@ -42,6 +64,7 @@ export function AppShell({
         </div>
       </TooltipProvider>
       </SchoolDataProvider>
+      </AccessGate>
     </AuthProvider>
   );
 }

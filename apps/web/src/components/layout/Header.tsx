@@ -2,7 +2,7 @@
 
 import { useRouter, usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useTheme } from 'next-themes';
+import { useTheme } from '@/components/theme/ThemeProvider';
 import { Sun, Moon, Menu, LogOut, User, Settings, PanelLeft } from 'lucide-react';
 import { FullscreenButton } from '@/components/shared/FullscreenButton';
 import { Button } from '@/components/ui/button';
@@ -28,7 +28,7 @@ export function Header({ locale, onToggleSidebar }: { locale: string; onToggleSi
   const router = useRouter();
   const pathname = usePathname();
   const t = useTranslations('common');
-  const { setTheme, theme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme();
   const { user, logout } = useAuth();
 
   const switchLocale = (newLocale: string) => {
@@ -110,7 +110,7 @@ export function Header({ locale, onToggleSidebar }: { locale: string; onToggleSi
       <Button
         variant="ghost"
         size="icon"
-        onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+        onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
       >
         <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
         <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />

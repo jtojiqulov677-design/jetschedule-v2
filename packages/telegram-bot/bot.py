@@ -30,11 +30,11 @@ def main_keyboard() -> InlineKeyboardMarkup:
             [
                 InlineKeyboardButton(
                     text="📅 Jadval",
-                    web_app=WebAppInfo(url=f"{WEB_APP_URL}/uz/dashboard/timetable"),
+                    web_app=WebAppInfo(url=f"{WEB_APP_URL}/uz/timetable"),
                 ),
                 InlineKeyboardButton(
                     text="📋 Davomat",
-                    web_app=WebAppInfo(url=f"{WEB_APP_URL}/uz/dashboard/attendance"),
+                    web_app=WebAppInfo(url=f"{WEB_APP_URL}/uz/attendance"),
                 ),
             ],
             [

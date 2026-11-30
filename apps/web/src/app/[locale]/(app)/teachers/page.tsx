@@ -125,11 +125,11 @@ export default function TeachersPage() {
   };
 
   const columns: Column<Teacher>[] = [
-    { key: 'name', header: t('firstName'), sortable: true },
-    { key: 'shortName', header: t('lastName'), sortable: true },
+    { key: 'name', header: t('fullName'), sortable: true },
+    { key: 'shortName', header: t('shortName'), sortable: true },
     {
       key: 'subjects',
-      header: t('phone'),
+      header: t('subjects'),
       render: (item) => (
         <div className="flex flex-wrap gap-1 max-w-xs">
           {item.subjects.slice(0, 3).map((sid) => {

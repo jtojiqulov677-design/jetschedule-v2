@@ -85,7 +85,7 @@ export default function LoginPage() {
             <Link href={`/${locale}/register`} className="text-indigo-600 hover:underline">
               {t('signUp')}
             </Link>
-            <Link href="#" className="text-muted-foreground hover:underline">
+            <Link href={`/${locale}/forgot-password`} className="text-muted-foreground hover:underline">
               {t('forgotPassword')}
             </Link>
           </div>

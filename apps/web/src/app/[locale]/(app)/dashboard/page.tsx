@@ -12,20 +12,17 @@ import {
   Plus,
   Eye,
   ShieldAlert,
-  Clock,
-  CheckCircle2,
-  ArrowRight,
   Sparkles,
   TrendingUp,
-  LayoutDashboard,
   Database,
   Rocket,
 } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { useSchoolData } from '@/contexts/SchoolDataContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { DashboardPanels } from '@/components/jet/DashboardPanels';
+import { formatDate } from '@/lib/format';
 
 export default function DashboardPage() {
   const t = useTranslations('dashboard');
@@ -85,7 +82,7 @@ export default function DashboardPage() {
       key: 'generateTimetable' as const,
       href: `/${locale}/timetable`,
       icon: Calendar,
-      description: 'AI yordamida jadval yaratish',
+      description: 'Jadvalni avtomatik tuzish',
       color: 'text-indigo-600',
       bg: 'bg-indigo-500/10 group-hover:bg-indigo-500/20',
     },
@@ -116,12 +113,7 @@ export default function DashboardPage() {
   ];
 
   const today = new Date();
-  const dateStr = today.toLocaleDateString('uz-UZ', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
+  const dateStr = formatDate(today, locale, 'long');
 
   const displaySchoolName = schoolName || user?.schoolName || 'JetSchedule';
 
@@ -148,7 +140,7 @@ export default function DashboardPage() {
               <div>
                 <h3 className="font-semibold text-lg">Demo ma&apos;lumotlarni yuklash</h3>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Demo ma&apos;lumotlar (10 o&apos;qituvchi, 10 fan, 8 sinf, 6 xona)
+                  10 o&apos;qituvchi, 10 fan, 8 sinf, 6 xona va tayyor o&apos;quv reja
                 </p>
               </div>
               <Button className="w-full">
@@ -204,14 +196,6 @@ export default function DashboardPage() {
   }
 
   // ── Normal dashboard (user has data) ──
-  const recentActivities = [
-    { text: 'Jadval tuzildi — Strategiya A — 94.5%', time: '2 soat oldin', icon: Calendar },
-    { text: "Yangi o'qituvchi qo'shildi: Jurayev Bobur", time: '5 soat oldin', icon: Users },
-    { text: "Cheklov qo'shildi: Matematika kuniga max 1", time: 'Kecha', icon: ShieldAlert },
-    { text: "5A sinf o'quv rejasi yangilandi", time: 'Kecha', icon: BookOpen },
-    { text: "Maktab sozlamalari o'zgartirildi", time: '2 kun oldin', icon: CheckCircle2 },
-  ];
-
   return (
     <div className="mx-auto max-w-7xl space-y-8 p-2">
       {/* Hero Section */}
@@ -253,52 +237,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Middle Section: Timetable Status + Quick Actions */}
-      <div className="grid gap-6 md:grid-cols-2">
-        {/* Timetable Status */}
-        <Card className="transition-shadow hover:shadow-md">
-          <CardHeader className="pb-3">
-            <div className="flex items-center gap-2">
-              <LayoutDashboard className="h-5 w-5 text-muted-foreground" />
-              <CardTitle>{t('timetableStatus')}</CardTitle>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-5">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">Status</span>
-              <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-200 px-3 py-1">
-                <CheckCircle2 className="h-3.5 w-3.5 mr-1" />
-                Tayyor
-              </Badge>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">{t('constraintSatisfaction')}</span>
-                <span className="text-sm font-bold text-emerald-600">94.5%</span>
-              </div>
-              <div className="w-full bg-muted rounded-full h-3 overflow-hidden">
-                <div
-                  className="bg-gradient-to-r from-emerald-400 to-emerald-500 h-3 rounded-full transition-all"
-                  style={{ width: '94.5%' }}
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Clock className="h-3 w-3" />
-              <span>2 soat oldin yangilangan</span>
-            </div>
-
-            <Link href={`/${locale}/timetable`}>
-              <Button variant="outline" className="w-full mt-2 group">
-                <Eye className="mr-2 h-4 w-4" />
-                {t('viewTimetable')}
-                <ArrowRight className="ml-auto h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+      <DashboardPanels locale={locale} />
 
         {/* Quick Actions */}
         <Card className="transition-shadow hover:shadow-md">
@@ -309,7 +248,7 @@ export default function DashboardPage() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               {quickActions.map(({ key, href, icon: Icon, description, color, bg }) => (
                 <Link key={key} href={href}>
                   <div className="group flex flex-col items-center gap-3 rounded-xl border p-5 text-center hover:border-foreground/20 hover:shadow-sm transition-all cursor-pointer">
@@ -326,35 +265,6 @@ export default function DashboardPage() {
             </div>
           </CardContent>
         </Card>
-      </div>
-
-      {/* Recent Activity */}
-      <Card className="transition-shadow hover:shadow-md">
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-2">
-            <Clock className="h-5 w-5 text-muted-foreground" />
-            <CardTitle>{t('recentActivity')}</CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-1">
-            {recentActivities.map((activity, i) => (
-              <div
-                key={i}
-                className="flex items-center gap-4 rounded-lg px-3 py-3 transition-colors hover:bg-muted/50"
-              >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted">
-                  <activity.icon className="h-4 w-4 text-muted-foreground" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium">{activity.text}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{activity.time}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }

@@ -1,111 +1,80 @@
 # JetSchedule V2
 
-**Maktablar uchun dars jadvali platformasi** — a modern school timetable platform.
+**Maktablar uchun dars jadvali platformasi** — a school timetable platform.
 
-## Tech Stack
+## Tech stack
 
-| Layer     | Technology                  |
-|-----------|-----------------------------|
-| Backend   | FastAPI (Python 3.9)        |
-| Frontend  | Next.js 16 (Node 22+)      |
-| Database  | PostgreSQL 16               |
-| Cache     | Redis 7                     |
-| Infra     | Docker Compose              |
+| Layer     | Technology                                   |
+|-----------|----------------------------------------------|
+| App       | Next.js 16 (React 19, TypeScript, Tailwind 4) |
+| Database  | PostgreSQL through Prisma                    |
+| Solver    | TypeScript, runs in the browser              |
+| Languages | Uzbek, Russian, English (next-intl)          |
 
-## Quick Start (Docker)
+## Ishga tushirish
 
-```bash
-# 1. Clone and enter the project
-git clone <repo-url> jetschedule-v2
-cd jetschedule-v2
+**macOS:** loyiha ildizidagi `start.command` faylini ikki marta bosing. U kutubxonalarni o'rnatadi,
+baza tuzilmasini yangilaydi va ilovani `http://localhost:3000` da ochadi.
 
-# 2. Copy environment file
-cp .env.example .env
+Agar `apps/web/.env.local` dagi bazaga ulanib bo'lmasa va kompyuterda PostgreSQL o'rnatilgan bo'lsa,
+skript faqat shu loyiha uchun alohida lokal baza yaratadi (`apps/web/.local-db`, 54329-port) va shuni ishlatadi.
 
-# 3. Start everything
-docker-compose up -d
-
-# 4. Open in browser
-#    Frontend:  http://localhost:3000
-#    API docs:  http://localhost:8000/docs
-```
-
-To stop:
-
-```bash
-docker-compose down        # keep data
-docker-compose down -v     # remove volumes too
-```
-
-## Manual Setup (without Docker)
-
-### Backend
-
-```bash
-cd apps/api
-python3.9 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-
-# Run migrations
-alembic upgrade head
-
-# Start dev server
-uvicorn app.main:app --reload --port 8000
-```
-
-### Frontend
+Qo'lda:
 
 ```bash
 cd apps/web
+cp .env.example .env.local              # DATABASE_URL, JWT_SECRET va boshqalar
 npm install
+DATABASE_URL="..." npx prisma db push   # sxema o'zgarganda har safar
 npm run dev
 ```
 
-> Make sure PostgreSQL and Redis are running locally, or start just the infra:
-> `docker-compose up -d postgres redis`
+## Deploy (Vercel + Neon)
 
-## Makefile Commands
+1. **Baza:** [neon.com](https://neon.com) da loyiha oching va ulanish satrini (`postgresql://...neon.tech/...`) oling.
+2. **Vercel:** GitHub repozitoriyni ulang, *Root Directory* = `apps/web`.
+3. **Muhit o'zgaruvchilari** (Vercel → Settings → Environment Variables):
+   - `DATABASE_URL` — Neon ulanish satri
+   - `JWT_SECRET` — kamida 16 belgili tasodifiy satr
+   - `APP_URL` — sayt manzili, masalan `https://schedule.jetedu.uz`
+   - `ADMIN_EMAILS` — administrator(lar) emaili, vergul bilan
+   - ixtiyoriy: `RESEND_API_KEY` + `MAIL_FROM` (xatlar), `GEMINI_API_KEY` (AI chat)
+4. Deploy paytida `vercel-build` skripti baza tuzilmasini o'zi yangilaydi (`prisma db push`).
+5. **Domen:** Vercel → Domains ga `schedule.jetedu.uz` qo'shing va domen panelida ko'rsatilgan CNAME yozuvini kiriting.
+
+## Kim foydalana oladi
+
+`ADMIN_EMAILS` berilgan bo'lsa, yangi ro'yxatdan o'tgan hisob "ruxsat kutmoqda" holatida bo'ladi.
+Administrator **Foydalanuvchilar** bo'limida (faqat unga ko'rinadi) ruxsat beradi yoki hisobni to'xtatadi.
+Ruxsat berilgan har bir foydalanuvchi faqat o'z maktabining ma'lumotlari bilan ishlaydi.
+`ADMIN_EMAILS` bo'sh bo'lsa (lokal ishlab chiqish), ro'yxatdan o'tish hammaga ochiq.
+
+## Tekshiruvlar
 
 ```bash
-make dev        # Start all services via Docker Compose
-make build      # Build Docker images
-make stop       # Stop all services
-make migrate    # Run Alembic migrations inside the API container
-make test       # Run backend + frontend tests
-make lint       # Lint backend + frontend
-make logs       # Tail all container logs
-make clean      # Stop services and remove volumes
-make shell-api  # Open a shell in the API container
-make shell-web  # Open a shell in the Web container
+cd apps/web
+node scripts/test.cjs    # solver va tuzishdan oldingi tekshiruv
+npm run lint
 ```
 
-## Project Structure
+## Tuzilishi
 
 ```
 jetschedule-v2/
-├── apps/
-│   ├── api/              # FastAPI backend
-│   │   ├── app/          # Application package
-│   │   ├── alembic/      # Database migrations
-│   │   ├── tests/        # Backend tests
-│   │   ├── Dockerfile
-│   │   └── requirements.txt
-│   └── web/              # Next.js frontend
-│       ├── src/           # Source code
-│       ├── public/        # Static assets
-│       ├── Dockerfile
-│       └── package.json
-├── docker-compose.yml
-├── Makefile
-├── .env.example
-├── .gitignore
-└── README.md
+├── apps/web/                 # ilova
+│   ├── prisma/schema.prisma  # baza sxemasi
+│   ├── messages/             # uz / ru / en matnlar
+│   ├── scripts/              # testlar va yordamchi skriptlar
+│   └── src/
+│       ├── app/[locale]/     # sahifalar
+│       ├── app/api/          # server yo'llari
+│       ├── components/jet/   # jadval, tekshiruv, tarix komponentlari
+│       └── lib/timetable/    # solver, tekshiruv (diagnose), turlar
+├── packages/telegram-bot/    # Telegram bot (aiogram)
+├── docker-compose.yml        # ixtiyoriy lokal PostgreSQL
+├── start.command             # bitta bosishda ishga tushirish (macOS)
+└── MASTER_PLAN.md
 ```
-
-## Environment Variables
-
-See [`.env.example`](.env.example) for all required variables and descriptions.
 
 ## License
 

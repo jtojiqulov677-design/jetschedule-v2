@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local development database (created by start.command)
+.local-db/
+.jet-start.lock/
+.demo-account.txt
+scripts/realdata-import.json
+public/realdata-import.json

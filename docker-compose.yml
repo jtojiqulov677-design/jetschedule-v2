@@ -1,16 +1,13 @@
-# JetSchedule V2 — Docker Compose Configuration
-# Local development setup with PostgreSQL 16, Redis 7, FastAPI backend, and Next.js frontend
+# JetSchedule V2 — local PostgreSQL for development (optional).
 #
-# Usage:
-#   docker-compose up -d          — start all services
-#   docker-compose up -d postgres redis  — start only infrastructure
-#   docker-compose logs -f api    — follow API logs
-#   docker-compose down -v        — stop and remove volumes
+# The app itself is apps/web (Next.js); see README.md.
+# Use this only if you want a local database through Docker:
+#
+#   docker compose up -d
+#   DATABASE_URL in apps/web/.env.local:
+#     postgresql://jetschedule:jetschedule_dev_123@localhost:5432/jetschedule
 
 services:
-  # ──────────────────────────────────────────────
-  # PostgreSQL 16 — primary database
-  # ──────────────────────────────────────────────
   postgres:
     image: postgres:16-alpine
     container_name: jetschedule-postgres
@@ -28,66 +25,6 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
-
-  # ──────────────────────────────────────────────
-  # Redis 7 — caching, sessions, Celery broker
-  # ──────────────────────────────────────────────
-  redis:
-    image: redis:7-alpine
-    container_name: jetschedule-redis
-    restart: unless-stopped
-    ports:
-      - "6379:6379"
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
-  # ──────────────────────────────────────────────
-  # FastAPI backend (Python 3.9)
-  # ──────────────────────────────────────────────
-  api:
-    build:
-      context: ./apps/api
-      dockerfile: Dockerfile
-    container_name: jetschedule-api
-    restart: unless-stopped
-    ports:
-      - "8000:8000"
-    environment:
-      DATABASE_URL: postgresql+asyncpg://jetschedule:jetschedule_dev_123@postgres:5432/jetschedule
-      REDIS_URL: redis://redis:6379/0
-      SECRET_KEY: dev-secret-key-change-in-production
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    volumes:
-      - ./apps/api:/app
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-
-  # ──────────────────────────────────────────────
-  # Next.js 16 frontend (Node 22)
-  # ──────────────────────────────────────────────
-  web:
-    build:
-      context: ./apps/web
-      dockerfile: Dockerfile
-    container_name: jetschedule-web
-    restart: unless-stopped
-    ports:
-      - "3000:3000"
-    environment:
-      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
-    depends_on:
-      - api
-    volumes:
-      - ./apps/web:/app
-      - /app/node_modules
-      - /app/.next
-    command: npm run dev
 
 volumes:
   postgres_data:

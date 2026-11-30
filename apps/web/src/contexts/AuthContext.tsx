@@ -8,6 +8,10 @@ export interface User {
   schoolName: string;
   role: string;
   createdAt: string;
+  /** active = may use the platform; pending = waits for an administrator; blocked = switched off */
+  status: 'active' | 'pending' | 'blocked';
+  /** platform administrator: sees the "Users" section and lets other accounts in */
+  isAdmin: boolean;
 }
 
 interface AuthContextType {
@@ -16,6 +20,8 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<{ error?: string }>;
   register: (schoolName: string, email: string, password: string) => Promise<{ error?: string }>;
   logout: () => Promise<void>;
+  /** asks the server again (for example after an administrator has let the account in) */
+  refresh: () => Promise<void>;
 }
 
 const AuthContext = React.createContext<AuthContextType | null>(null);
@@ -24,16 +30,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = React.useState<User | null>(null);
   const [isLoading, setIsLoading] = React.useState(true);
 
+  const refresh = React.useCallback(
+    () =>
+      fetch('/api/auth/me', { credentials: 'include' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => setUser(data?.user ?? null))
+        .catch(() => {})
+        .finally(() => setIsLoading(false)),
+    []
+  );
+
   // Restore session on mount via /api/auth/me
   React.useEffect(() => {
-    fetch('/api/auth/me', { credentials: 'include' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.user) setUser(data.user);
-      })
-      .catch(() => {})
-      .finally(() => setIsLoading(false));
-  }, []);
+    void refresh();
+  }, [refresh]);
 
   const login = React.useCallback(async (email: string, password: string) => {
     try {
@@ -78,8 +88,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = React.useMemo(
-    () => ({ user, isLoading, login, register, logout }),
-    [user, isLoading, login, register, logout]
+    () => ({ user, isLoading, login, register, logout, refresh }),
+    [user, isLoading, login, register, logout, refresh]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

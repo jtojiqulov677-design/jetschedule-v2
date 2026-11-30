@@ -11,3 +11,9 @@ venv/
 *.egg-info/
 .DS_Store
 Thumbs.db
+
+# local test accounts (never commit)
+SINOV-HISOBLAR.txt
+
+# videos made for the users (kept on this computer only)
+Video qo'llanma/

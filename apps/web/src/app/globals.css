@@ -128,3 +128,22 @@
     @apply font-sans;
   }
 }
+/* ── Timetable grid (screen + print) ── */
+.jet-table { font-size: 0.72rem; }
+.jet-cell { border: 1px solid color-mix(in oklch, currentColor 25%, transparent); height: 2.9em; }
+.jet-print-root { background: #fff; color: #000; }
+/* the whole school in one table (print view) */
+.jet-ov { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.jet-ov th, .jet-ov td { border: 1px solid #555; padding: 1px; overflow: hidden; text-align: center; vertical-align: middle; line-height: 1.12; overflow-wrap: anywhere; }
+.jet-ov .jet-ov-day { border-left-width: 2px; }
+.jet-ov .jet-ov-name { text-align: left; padding: 1px 3px; white-space: nowrap; font-size: 1.1em; }
+.jet-ov .jet-ov-clip { white-space: nowrap; overflow: hidden; }
+.jet-ov thead { display: table-header-group; }
+.jet-ov tr { break-inside: avoid; }
+.jet-print-root .jet-cell { border-color: #555; }
+@media print {
+  .no-print { display: none !important; }
+  .jet-page { break-after: page; break-inside: avoid; }
+  .jet-page:last-child { break-after: auto; }
+  .jet-lesson, .jet-print-root * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

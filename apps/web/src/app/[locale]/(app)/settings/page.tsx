@@ -4,12 +4,14 @@ import { useTranslations } from 'next-intl';
 import { Settings } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { SchoolProfileTab } from '@/components/settings/SchoolProfileTab';
-import { AcademicYearTab } from '@/components/settings/AcademicYearTab';
 import { BellScheduleTab } from '@/components/settings/BellScheduleTab';
+import { PrintFormatTab } from '@/components/settings/PrintFormatTab';
+import { SecurityTab } from '@/components/settings/SecurityTab';
 
 export default function SettingsPage() {
   const t = useTranslations('settings');
   const tNav = useTranslations('nav');
+  const tj = useTranslations('jet');
 
   return (
     <div className="space-y-6">
@@ -20,17 +22,21 @@ export default function SettingsPage() {
       <Tabs defaultValue="school-profile">
         <TabsList className="w-full sm:w-auto">
           <TabsTrigger value="school-profile">{t('schoolProfile')}</TabsTrigger>
-          <TabsTrigger value="academic-year">{t('academicYear')}</TabsTrigger>
           <TabsTrigger value="bell-schedule">{t('bellSchedule')}</TabsTrigger>
+          <TabsTrigger value="print-format">{tj('printFormat')}</TabsTrigger>
+          <TabsTrigger value="security">{tj('security')}</TabsTrigger>
         </TabsList>
         <TabsContent value="school-profile">
           <SchoolProfileTab />
         </TabsContent>
-        <TabsContent value="academic-year">
-          <AcademicYearTab />
-        </TabsContent>
         <TabsContent value="bell-schedule">
           <BellScheduleTab />
+        </TabsContent>
+        <TabsContent value="print-format">
+          <PrintFormatTab />
+        </TabsContent>
+        <TabsContent value="security">
+          <SecurityTab />
         </TabsContent>
       </Tabs>
     </div>

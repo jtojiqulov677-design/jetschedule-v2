@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getMessages } from 'next-intl/server';
-import { ThemeProvider } from 'next-themes';
+import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import '../globals.css';
@@ -43,13 +43,7 @@ export default async function LocaleLayout({
         <meta name="theme-color" content="#4F46E5" />
       </head>
       <body className={`${inter.variable} font-sans antialiased`} suppressHydrationWarning>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-          enableColorScheme={false}
-        >
+        <ThemeProvider>
           <NextIntlClientProvider messages={messages}>
             {children}
           </NextIntlClientProvider>

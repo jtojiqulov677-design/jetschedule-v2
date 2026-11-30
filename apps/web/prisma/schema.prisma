@@ -15,9 +15,20 @@ model User {
   password    String
   schoolName  String
   role        String   @default("admin")
+  // Access to the platform. When ADMIN_EMAILS is set, a new account starts as
+  // "pending" and can work only after an administrator lets it in.
+  status      String    @default("active") // active | pending | blocked
+  approvedAt  DateTime?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  // Password reset (only a SHA-256 hash of the token is stored)
+  resetTokenHash    String?
+  resetTokenExpires DateTime?
+
+  profile     SchoolProfile?
+  activities  Activity[]
+  history     HistoryEntry[]
   teachers    Teacher[]
   subjects    Subject[]
   classes     SchoolClass[]
@@ -110,12 +121,19 @@ model Constraint {
   @@index([userId])
 }
 
+// Every save / generation creates a new row = one full, immutable version.
 model Timetable {
   id        String   @id @default(cuid())
+  version   Int      @default(1)
   name      String   @default("Asosiy jadval")
+  note      String?
+  source    String   @default("manual") // generated | manual | restored
   status    String   @default("draft")
   score     Float?
-  lessons   Json     @default("[]") // array of lesson objects
+  placed    Int      @default(0)
+  unplaced  Int      @default(0)
+  lessons   Json     @default("[]") // placed lessons
+  snapshot  Json     @default("{}") // full copy of subjects/teachers/classes/rooms/periods/activities at save time
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
@@ -133,4 +151,56 @@ model AiChatMessage {
   createdAt DateTime @default(now())
 
   @@index([userId])
+}
+
+// ── School profile, logo and print format ──
+model SchoolProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName      String   @default("")
+  address       String   @default("")
+  phone         String   @default("")
+  email         String   @default("")
+  website       String   @default("")
+  directorName  String   @default("")
+  academicYear  String   @default("")
+  logo          String?  // data URL (png/jpeg/webp), resized in the browser
+  weekDays      Int      @default(5) // 5 or 6 day week
+  printSettings Json     @default("{}")
+  solverSettings Json    @default("{}") // general timetable rules (limits per day, gap weights, ...)
+  updatedAt     DateTime @updatedAt
+}
+
+// ── Activities (FET-style): what has to be scheduled ──
+model Activity {
+  id         String   @id @default(cuid())
+  subjectId  String
+  classIds   String[] // one or several classes taught together
+  teacherIds String[] // zero, one or several teachers
+  roomId     String?  // a specific room …
+  roomType   String?  // … or "any free room of this type"
+  durations  Int[]    @default([]) // length of every weekly lesson in periods, e.g. [2, 2, 2, 1]; empty in old rows = perWeek × duration
+  perWeek    Int      @default(1) // number of lessons per week (kept in step with durations)
+  duration   Int      @default(1) // longest lesson in periods (kept in step with durations)
+  fixedSlots Json     @default("[]") // [{day, period, duration}] — lessons pinned to exact times
+  note       String?
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ── History: who changed what and when ──
+model HistoryEntry {
+  id        String   @id @default(cuid())
+  action    String   // create | update | delete | generate | save | import
+  entity    String   // teacher | subject | class | room | bell | activity | availability | limits | rules | profile | timetable | account
+  label     String   @default("")
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
 }

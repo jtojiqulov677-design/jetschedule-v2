@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAuthUser } from '@/lib/auth-server';
+import { getSessionUser } from '@/lib/auth-server';
 
+// Answers for waiting and blocked accounts too, so the app can tell them where they stand.
 export async function GET(request: NextRequest) {
-  const user = await getAuthUser(request);
+  const user = await getSessionUser(request);
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }

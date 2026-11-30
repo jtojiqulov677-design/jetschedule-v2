@@ -20,11 +20,14 @@ import {
   ChevronRight,
   Mail,
   CalendarDays,
+  History,
+  UserCog,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useAuth } from '@/contexts/AuthContext';
 
 const navItems = [
   { key: 'dashboard', href: '/dashboard', icon: LayoutDashboard },
@@ -39,9 +42,12 @@ const navItems = [
   { key: 'analytics', href: '/analytics', icon: BarChart3 },
   { key: 'messages', href: '/messages', icon: Mail },
   { key: 'events', href: '/events', icon: CalendarDays },
+  { key: 'history', href: '/history', icon: History },
   { key: 'settings', href: '/settings', icon: Settings },
   { key: 'ai', href: '/ai', icon: Bot },
 ] as const;
+// only platform administrators see this one
+const adminItem = { key: 'users', href: '/admin/users', icon: UserCog } as const;
 
 export function Sidebar({
   locale,
@@ -54,6 +60,8 @@ export function Sidebar({
 }) {
   const pathname = usePathname();
   const t = useTranslations('nav');
+  const { user } = useAuth();
+  const items = user?.isAdmin ? [...navItems, adminItem] : navItems;
 
   return (
     <aside
@@ -76,7 +84,7 @@ export function Sidebar({
       {/* Navigation */}
       <ScrollArea className="flex-1 py-2">
         <nav className="flex flex-col gap-1 px-2">
-          {navItems.map(({ key, href, icon: Icon }) => {
+          {items.map(({ key, href, icon: Icon }) => {
             const fullHref = `/${locale}${href}`;
             const isActive = pathname === fullHref || pathname.startsWith(`${fullHref}/`);
 

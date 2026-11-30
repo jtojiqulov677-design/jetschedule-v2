@@ -2,567 +2,472 @@
 
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
-import {
-  BookOpenCheck,
-  Plus,
-  ChevronDown,
-  ChevronUp,
-  Pencil,
-  Trash2,
-  Users,
-  X,
-} from 'lucide-react';
+import { BookOpenCheck, Combine, Pencil, Plus, Trash2, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { useSchoolData } from '@/contexts/SchoolDataContext';
-import { findSubject, findTeacher, findRoom } from '@/contexts/SchoolDataContext';
-import { TeamTeachingConfig } from '@/components/curriculum/TeamTeachingConfig';
-import { LevelGroupConfig } from '@/components/curriculum/LevelGroupConfig';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { api, buildGrid, DAY_KEYS, textOn, useJetData } from '@/lib/timetable/client';
+import { fixedLessons, MAX_LENGTH, MAX_LESSONS, planMerge, splitLabel, totalPeriods } from '@/lib/timetable/activity';
+import type { Activity } from '@/lib/timetable/types';
 
-// ── Types ──────────────────────────────────────────────────
-interface CurriculumEntry {
-  id: string;
-  subjectId: string;
-  teacherIds: string[];
-  hoursPerWeek: number;
-  lessonDuration: '1' | '2';
-  preferredRoom: string;
-  levelGroups?: LevelGroup[];
-}
+type Form = Omit<Activity, 'id'>;
 
-interface LevelGroup {
-  id: string;
-  label: string;
-  teacherId: string;
-  roomId: string;
-  combinedClassIds: string[];
-}
-
-interface ClassData {
-  id: string;
-  name: string;
-  grade: number;
-  entries: CurriculumEntry[];
-}
-
-// ── Helpers ─────────────────────────────────────────────────
-function totalHours(entries: CurriculumEntry[]) {
-  return entries.reduce((sum, e) => sum + e.hoursPerWeek, 0);
-}
-function maxHoursForGrade(grade: number) {
-  return grade >= 9 ? 36 : grade >= 5 ? 32 : 24;
-}
-
-// ── Empty form ──────────────────────────────────────────────
-const emptyForm: Omit<CurriculumEntry, 'id'> = {
-  subjectId: '',
-  teacherIds: [],
-  hoursPerWeek: 2,
-  lessonDuration: '1',
-  preferredRoom: '',
+const EMPTY: Form = {
+  subjectId: '', classIds: [], teacherIds: [], roomId: null, roomType: null, durations: [1], fixedSlots: [], note: null,
 };
+const LENGTHS = Array.from({ length: MAX_LENGTH }, (_, i) => i + 1);
 
-// ── Page ────────────────────────────────────────────────────
-export default function CurriculumPage() {
-  const t = useTranslations('curriculum');
-  const tc = useTranslations('common');
+const selectBase =
+  'h-8 rounded-lg border border-input bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50';
+const selectCls = `${selectBase} w-full`;
 
-  const storeSubjects = useSchoolData((s) => s.subjects);
-  const storeTeachers = useSchoolData((s) => s.teachers);
-  const storeRooms = useSchoolData((s) => s.rooms);
-
-  const [classes, setClasses] = React.useState<ClassData[]>([]);
-  const [expanded, setExpanded] = React.useState<Record<string, boolean>>({ zc2: true });
-
-  // Dialog state
-  const [dialogOpen, setDialogOpen] = React.useState(false);
-  const [deleteOpen, setDeleteOpen] = React.useState(false);
-  const [activeClassId, setActiveClassId] = React.useState<string | null>(null);
-  const [editing, setEditing] = React.useState<CurriculumEntry | null>(null);
-  const [deletingEntry, setDeletingEntry] = React.useState<{ classId: string; entryId: string } | null>(null);
-  const [form, setForm] = React.useState(emptyForm);
-
-  const totalEntries = classes.reduce((sum, c) => sum + c.entries.length, 0);
-
-  const toggleExpand = (classId: string) => {
-    setExpanded((prev) => ({ ...prev, [classId]: !prev[classId] }));
-  };
-
-  const openAdd = (classId: string) => {
-    setActiveClassId(classId);
-    setEditing(null);
-    setForm(emptyForm);
-    setDialogOpen(true);
-  };
-
-  const openEdit = (classId: string, entry: CurriculumEntry) => {
-    setActiveClassId(classId);
-    setEditing(entry);
-    setForm({
-      subjectId: entry.subjectId,
-      teacherIds: entry.teacherIds,
-      hoursPerWeek: entry.hoursPerWeek,
-      lessonDuration: entry.lessonDuration,
-      preferredRoom: entry.preferredRoom,
-    });
-    setDialogOpen(true);
-  };
-
-  const handleSave = () => {
-    if (!activeClassId) return;
-    setClasses((prev) =>
-      prev.map((cls) => {
-        if (cls.id !== activeClassId) return cls;
-        if (editing) {
-          return {
-            ...cls,
-            entries: cls.entries.map((e) =>
-              e.id === editing.id ? { ...form, id: editing.id } : e
-            ),
-          };
-        }
-        return {
-          ...cls,
-          entries: [...cls.entries, { ...form, id: crypto.randomUUID() }],
-        };
-      })
-    );
-    setDialogOpen(false);
-  };
-
-  const handleDelete = () => {
-    if (!deletingEntry) return;
-    setClasses((prev) =>
-      prev.map((cls) => {
-        if (cls.id !== deletingEntry.classId) return cls;
-        return {
-          ...cls,
-          entries: cls.entries.filter((e) => e.id !== deletingEntry.entryId),
-        };
-      })
-    );
-    setDeletingEntry(null);
-  };
-
-  // Multi-teacher helpers
-  const addTeacher = (teacherId: string) => {
-    if (!teacherId || form.teacherIds.includes(teacherId)) return;
-    setForm({ ...form, teacherIds: [...form.teacherIds, teacherId] });
-  };
-
-  const removeTeacher = (teacherId: string) => {
-    setForm({ ...form, teacherIds: form.teacherIds.filter((id) => id !== teacherId) });
-  };
-
-  const availableTeachers = storeTeachers.filter(
-    (te) => !form.teacherIds.includes(te.id)
+function CheckList({
+  items, value, onChange,
+}: {
+  items: { id: string; name: string }[];
+  value: string[];
+  onChange: (v: string[]) => void;
+}) {
+  return (
+    <div className="max-h-36 overflow-y-auto rounded-lg border p-2">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-3">
+        {items.map((it) => (
+          <label key={it.id} className="flex cursor-pointer items-center gap-1.5 text-sm">
+            <input
+              type="checkbox"
+              className="size-3.5 accent-indigo-600"
+              checked={value.includes(it.id)}
+              onChange={(e) => onChange(e.target.checked ? [...value, it.id] : value.filter((x) => x !== it.id))}
+            />
+            <span className="truncate">{it.name}</span>
+          </label>
+        ))}
+      </div>
+    </div>
   );
+}
+
+export default function CurriculumPage() {
+  const tn = useTranslations('nav');
+  const tc = useTranslations('common');
+  const tj = useTranslations('jet');
+  const td = useTranslations('days');
+
+  const subjects = useSchoolData((s) => s.subjects);
+  const teachers = useSchoolData((s) => s.teachers);
+  const classes = useSchoolData((s) => s.classes);
+  const rooms = useSchoolData((s) => s.rooms);
+  const bell = useSchoolData((s) => s.bellSchedule);
+  const { activities, setActivities, profile, loading, error, reload } = useJetData();
+  const grid = React.useMemo(() => buildGrid(bell, profile.weekDays), [bell, profile.weekDays]);
+
+  const [classFilter, setClassFilter] = React.useState('');
+  const [open, setOpen] = React.useState(false);
+  const [editingId, setEditingId] = React.useState<string | null>(null);
+  const [form, setForm] = React.useState<Form>(EMPTY);
+  const [formError, setFormError] = React.useState('');
+  const [saving, setSaving] = React.useState(false);
+  const [deleteId, setDeleteId] = React.useState<string | null>(null);
+  const [mergeOpen, setMergeOpen] = React.useState(false);
+  const [merging, setMerging] = React.useState(false);
+  const [notice, setNotice] = React.useState('');
+
+  const name = (list: { id: string; name: string }[], id: string) => list.find((x) => x.id === id)?.name ?? '?';
+
+  const sortedClasses = React.useMemo(
+    () => [...classes].sort((a, b) => a.gradeLevel - b.gradeLevel || a.name.localeCompare(b.name)),
+    [classes]
+  );
+  const shown = classFilter ? activities.filter((a) => a.classIds.includes(classFilter)) : activities;
+  const roomTypes = React.useMemo(() => [...new Set(rooms.map((r) => r.type))].sort(), [rooms]);
+  const hours = (list: Activity[]) => list.reduce((s, a) => s + totalPeriods(a), 0);
+
+  // Rows that are really one subject for the same classes and teachers, entered once per lesson length.
+  const mergePlans = React.useMemo(() => planMerge(activities), [activities]);
+  const mergeRows = mergePlans.reduce((s, p) => s + p.remove.length + 1, 0);
+  const merge = async () => {
+    setMergeOpen(false);
+    setMerging(true);
+    setNotice('');
+    try {
+      const done = await api<{ merged: number; removed: number }>('/api/activities/merge', { method: 'POST' });
+      await reload();
+      setNotice(tj('mergeDone', { rows: done.merged + done.removed, groups: done.merged }));
+    } catch {
+      setNotice(tj('saveFailed'));
+    } finally {
+      setMerging(false);
+    }
+  };
+
+  const openAdd = () => {
+    setEditingId(null);
+    setForm({ ...EMPTY, classIds: classFilter ? [classFilter] : [] });
+    setFormError('');
+    setOpen(true);
+  };
+  const openEdit = (a: Activity) => {
+    setEditingId(a.id);
+    setForm({ ...a, durations: [...a.durations], fixedSlots: fixedLessons(a) });
+    setFormError('');
+    setOpen(true);
+  };
+
+  const save = async () => {
+    if (!form.subjectId) return setFormError(tj('needSubject'));
+    if (form.classIds.length === 0) return setFormError(tj('needClass'));
+    if (form.durations.length === 0) return setFormError(tj('needLesson'));
+    setSaving(true);
+    setFormError('');
+    try {
+      const body = JSON.stringify({ ...form, fixedSlots: fixedLessons(form) });
+      if (editingId) {
+        const updated = await api<Activity>(`/api/activities/${editingId}`, { method: 'PUT', body });
+        setActivities((prev) => prev.map((a) => (a.id === editingId ? updated : a)));
+      } else {
+        const created = await api<Activity>('/api/activities', { method: 'POST', body });
+        setActivities((prev) => [...prev, created]);
+      }
+      setOpen(false);
+    } catch {
+      setFormError(tj('saveFailed'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const remove = async () => {
+    if (!deleteId) return;
+    const id = deleteId;
+    setDeleteId(null);
+    try {
+      await api(`/api/activities/${id}`, { method: 'DELETE' });
+      setActivities((prev) => prev.filter((a) => a.id !== id));
+    } catch {
+      /* the row stays; nothing was deleted */
+    }
+  };
+
+  // ── Lessons per week, by length ──
+  const countOf = (length: number) => form.durations.filter((d) => d === length).length;
+  const setCount = (length: number, value: number) => {
+    const others = form.durations.filter((d) => d !== length);
+    const n = Math.max(0, Math.min(MAX_LESSONS - others.length, Math.round(value) || 0));
+    const durations = [...others, ...new Array<number>(n).fill(length)].sort((a, b) => b - a);
+    // fixed times of lessons that no longer exist go away with them
+    setForm({ ...form, durations, fixedSlots: fixedLessons({ durations, fixedSlots: form.fixedSlots }) });
+  };
+  const lengthKinds = [...new Set(form.durations)];
+  /** the lesson length this activity has most of — what "one more lesson" adds */
+  const usualLength = lengthKinds.reduce((best, d) => (countOf(d) > countOf(best) ? d : best), lengthKinds[0] ?? 1);
+
+  // ── Fixed times ──
+  /** lessons of this length that are not pinned yet (the entry `skip` does not count) */
+  const spare = (length: number, skip: number) =>
+    countOf(length) - form.fixedSlots.filter((f, j) => j !== skip && f.duration === length).length;
+  const setFixed = (i: number, value: string) => {
+    const next = [...form.fixedSlots];
+    if (!value) next.splice(i, 1);
+    else {
+      const [day, period] = value.split('-').map(Number);
+      const duration = next[i]?.duration ?? lengthKinds.find((d) => spare(d, i) > 0) ?? lengthKinds[0];
+      next[i] = { day, period, duration };
+    }
+    setForm({ ...form, fixedSlots: next });
+  };
+  const setFixedLength = (i: number, duration: number) => {
+    const next = [...form.fixedSlots];
+    next[i] = { ...next[i], duration };
+    setForm({ ...form, fixedSlots: next });
+  };
+
+  const missing = subjects.length === 0 || classes.length === 0;
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <BookOpenCheck className="size-8 text-indigo-600" />
           <div>
-            <h1 className="text-2xl font-bold">{t('title')}</h1>
+            <h1 className="text-2xl font-bold">{tn('curriculum')}</h1>
             <p className="text-sm text-muted-foreground">
-              {classes.length} sinflar · {totalEntries} {t('total')}
+              {tj('activitiesSummary', { count: shown.length, hours: hours(shown) })}
             </p>
           </div>
         </div>
-        <Badge variant="secondary" className="text-sm">
-          {totalEntries} {t('total').toLowerCase()}
-        </Badge>
+        <div className="flex items-center gap-2">
+          <select className={`${selectBase} w-40`} value={classFilter} onChange={(e) => setClassFilter(e.target.value)}>
+            <option value="">{tj('allClasses')}</option>
+            {sortedClasses.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+          <Button onClick={openAdd} disabled={missing}>
+            <Plus className="mr-1 size-4" />
+            {tc('add')}
+          </Button>
+        </div>
       </div>
 
-      {/* Tabs: Curriculum | Team Teaching | Level Groups */}
-      <Tabs defaultValue="curriculum">
-        <TabsList>
-          <TabsTrigger value="curriculum">{t('curriculumTab')}</TabsTrigger>
-          <TabsTrigger value="teamTeaching">{t('teamTeachingTab')}</TabsTrigger>
-          <TabsTrigger value="levelGroups">{t('levelGroupsTab')}</TabsTrigger>
-        </TabsList>
+      <p className="text-sm text-muted-foreground">{tj('activitiesHint')}</p>
+      {missing && !loading && (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+          {tj('needBasics')}
+        </div>
+      )}
+      {error && <div className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800">{tj('loadFailed')}</div>}
+      {mergePlans.length > 0 && !loading && (
+        <div className="flex flex-col gap-2 rounded-lg border border-indigo-300 bg-indigo-50 p-3 text-sm text-indigo-900 sm:flex-row sm:items-center sm:justify-between dark:border-indigo-800 dark:bg-indigo-950/30 dark:text-indigo-200">
+          <span>{tj('mergeHint', { rows: mergeRows, groups: mergePlans.length })}</span>
+          <Button size="sm" className="shrink-0" onClick={() => setMergeOpen(true)} disabled={merging}>
+            <Combine className="mr-1 size-4" />
+            {merging ? tc('loading') : tj('mergeButton')}
+          </Button>
+        </div>
+      )}
+      {notice && (
+        <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-2.5 text-sm text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200">
+          {notice}
+        </div>
+      )}
 
-        <TabsContent value="curriculum">
-          {/* Class cards grid */}
-          <div className="grid gap-4 sm:grid-cols-1 lg:grid-cols-2 mt-4">
-        {classes.map((cls) => {
-          const hours = totalHours(cls.entries);
-          const maxH = maxHoursForGrade(cls.grade);
-          const pct = Math.min((hours / maxH) * 100, 100);
-          const isExpanded = !!expanded[cls.id];
-
-          return (
-            <Card key={cls.id}>
-              {/* Card header – clickable to expand */}
-              <CardHeader
-                className="cursor-pointer select-none"
-                onClick={() => toggleExpand(cls.id)}
-              >
-                <div className="flex items-center justify-between w-full">
-                  <div className="flex items-center gap-2">
-                    <CardTitle className="text-lg">{cls.name}</CardTitle>
-                    <Badge variant="outline">{cls.grade}-sinf</Badge>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs text-muted-foreground">
-                      {hours} {t('hours')} / {cls.entries.length} {t('subjects')}
+      <div className="overflow-x-auto rounded-lg border">
+        <table className="w-full text-sm">
+          <thead className="bg-muted/50 text-left">
+            <tr>
+              <th className="px-3 py-2">{tj('subject')}</th>
+              <th className="px-3 py-2">{tj('classes')}</th>
+              <th className="px-3 py-2">{tj('teachers')}</th>
+              <th className="px-3 py-2">{tj('room')}</th>
+              <th className="px-3 py-2 text-center">{tj('hoursWeek')}</th>
+              <th className="px-3 py-2 text-center">{tj('lessonsCol')}</th>
+              <th className="px-3 py-2" />
+            </tr>
+          </thead>
+          <tbody>
+            {shown.length === 0 && (
+              <tr>
+                <td colSpan={7} className="px-3 py-10 text-center text-muted-foreground">
+                  {loading ? tc('loading') : tc('noData')}
+                </td>
+              </tr>
+            )}
+            {shown.map((a) => {
+              const subject = subjects.find((s) => s.id === a.subjectId);
+              return (
+                <tr key={a.id} className="border-t">
+                  <td className="px-3 py-2">
+                    <span
+                      className="inline-block rounded px-2 py-0.5 text-xs font-medium"
+                      style={{ backgroundColor: subject?.color ?? '#e5e7eb', color: textOn(subject?.color) }}
+                    >
+                      {subject?.name ?? '?'}
                     </span>
-                    {isExpanded ? (
-                      <ChevronUp className="size-4 text-muted-foreground" />
+                    {a.fixedSlots.length > 0 && <Lock className="ml-1.5 inline size-3 text-muted-foreground" />}
+                  </td>
+                  <td className="px-3 py-2">{a.classIds.map((id) => name(classes, id)).join(', ')}</td>
+                  <td className="px-3 py-2">
+                    {a.teacherIds.length === 0 ? (
+                      <span className="text-muted-foreground">—</span>
                     ) : (
-                      <ChevronDown className="size-4 text-muted-foreground" />
+                      a.teacherIds.map((id) => name(teachers, id)).join(', ')
                     )}
-                  </div>
-                </div>
+                  </td>
+                  <td className="px-3 py-2">
+                    {a.roomId ? name(rooms, a.roomId) : a.roomType ? tj('roomAny', { type: a.roomType }) : <span className="text-muted-foreground">—</span>}
+                  </td>
+                  <td className="px-3 py-2 text-center font-medium">{totalPeriods(a)}</td>
+                  <td className="whitespace-nowrap px-3 py-2 text-center" title={tj('splitTitle', { count: a.durations.length })}>
+                    {a.durations.some((d) => d > 1) ? (
+                      <Badge variant="secondary">{splitLabel(a.durations)}</Badge>
+                    ) : (
+                      <span className="text-muted-foreground">{splitLabel(a.durations)}</span>
+                    )}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-2 text-right">
+                    <Button variant="ghost" size="icon-xs" onClick={() => openEdit(a)} title={tc('edit')}>
+                      <Pencil />
+                    </Button>
+                    <Button variant="ghost" size="icon-xs" onClick={() => setDeleteId(a.id)} title={tc('delete')}>
+                      <Trash2 className="text-red-600" />
+                    </Button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
 
-                {/* Progress bar */}
-                <div className="mt-2 w-full">
-                  <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-                    <span>
-                      {t('filled')}: {hours}/{maxH} {t('hours')}
-                    </span>
-                    <span>{Math.round(pct)}%</span>
-                  </div>
-                  <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all ${
-                        pct >= 90
-                          ? 'bg-red-500'
-                          : pct >= 70
-                            ? 'bg-amber-500'
-                            : 'bg-emerald-500'
-                      }`}
-                      style={{ width: `${pct}%` }}
+      <Dialog open={open} onOpenChange={setOpen}>
+        {/* the title and the buttons stay in place; only the form between them scrolls */}
+        <DialogContent className="max-h-[90dvh] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>{editingId ? tj('editActivity') : tj('addActivity')}</DialogTitle>
+          </DialogHeader>
+          <div className="-mx-4 space-y-4 overflow-y-auto px-4 pb-1">
+            <div className="space-y-1.5">
+              <Label>{tj('subject')}</Label>
+              <select className={selectCls} value={form.subjectId} onChange={(e) => setForm({ ...form, subjectId: e.target.value })}>
+                <option value="">—</option>
+                {subjects.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>{tj('classes')}</Label>
+              <p className="text-xs text-muted-foreground">{tj('classesHint')}</p>
+              <CheckList items={sortedClasses} value={form.classIds} onChange={(v) => setForm({ ...form, classIds: v })} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>{tj('teachers')}</Label>
+              <p className="text-xs text-muted-foreground">{tj('teachersHint')}</p>
+              <CheckList items={teachers} value={form.teacherIds} onChange={(v) => setForm({ ...form, teacherIds: v })} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>{tj('lessonsWeek')}</Label>
+              <p className="text-xs text-muted-foreground">{tj('lessonsWeekHint')}</p>
+              <div className="grid grid-cols-4 gap-2">
+                {LENGTHS.map((length) => (
+                  <div key={length} className="space-y-1">
+                    <label htmlFor={`len-${length}`} className="block text-xs text-muted-foreground">
+                      {tj('lessonsOfLen', { n: length })}
+                    </label>
+                    <Input
+                      id={`len-${length}`} type="number" min={0} max={MAX_LESSONS} value={countOf(length)}
+                      onFocus={(e) => e.target.select()}
+                      onChange={(e) => setCount(length, Number(e.target.value))}
                     />
                   </div>
-                </div>
-              </CardHeader>
-
-              {/* Expandable content */}
-              {isExpanded && (
-                <CardContent>
-                  {/* Subjects table */}
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
-                      <thead>
-                        <tr className="border-b text-muted-foreground">
-                          <th className="text-left py-2 font-medium">{t('selectSubject')}</th>
-                          <th className="text-left py-2 font-medium hidden sm:table-cell">
-                            {t('teachers')}
-                          </th>
-                          <th className="text-center py-2 font-medium">{t('hoursPerWeek')}</th>
-                          <th className="text-left py-2 font-medium hidden md:table-cell">
-                            {t('preferredRoom')}
-                          </th>
-                          <th className="text-right py-2 font-medium w-20" />
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {cls.entries.map((entry) => {
-                          const subject = findSubject(storeSubjects, entry.subjectId);
-                          const isTeamTaught = entry.teacherIds.length > 1;
-                          const teacherNames = entry.teacherIds.map(
-                            (tid) => findTeacher(storeTeachers, tid)?.name ?? '—'
-                          );
-                          const room = findRoom(storeRooms, entry.preferredRoom);
-                          return (
-                            <tr
-                              key={entry.id}
-                              className="border-b last:border-b-0 hover:bg-muted/50 transition-colors"
-                            >
-                              <td className="py-2">
-                                <div className="flex items-center gap-2">
-                                  <span
-                                    className="size-2.5 rounded-full shrink-0"
-                                    style={{ backgroundColor: subject?.color ?? '#94a3b8' }}
-                                  />
-                                  <span className="font-medium">{subject?.name ?? '—'}</span>
-                                  {isTeamTaught && (
-                                    <Users className="size-3.5 text-indigo-500" />
-                                  )}
-                                </div>
-                                {/* Mobile: show teacher below subject */}
-                                <div className="text-xs text-muted-foreground sm:hidden">
-                                  {teacherNames.join(', ')}
-                                </div>
-                              </td>
-                              <td className="py-2 hidden sm:table-cell">
-                                {isTeamTaught ? (
-                                  <div className="flex flex-wrap gap-1">
-                                    {teacherNames.map((name, idx) => (
-                                      <Badge
-                                        key={idx}
-                                        variant={idx === 0 ? 'default' : 'secondary'}
-                                        className="text-xs"
-                                      >
-                                        {name}
-                                      </Badge>
-                                    ))}
-                                  </div>
-                                ) : (
-                                  <span>{teacherNames[0] ?? '—'}</span>
-                                )}
-                              </td>
-                              <td className="py-2 text-center">
-                                {entry.hoursPerWeek}
-                              </td>
-                              <td className="py-2 text-muted-foreground hidden md:table-cell">
-                                {room?.name ?? '—'}
-                              </td>
-                              <td className="py-2">
-                                <div className="flex items-center justify-end gap-1">
-                                  <Button
-                                    variant="ghost"
-                                    size="icon-sm"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      openEdit(cls.id, entry);
-                                    }}
-                                  >
-                                    <Pencil className="size-3.5" />
-                                  </Button>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon-sm"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setDeletingEntry({ classId: cls.id, entryId: entry.id });
-                                      setDeleteOpen(true);
-                                    }}
-                                  >
-                                    <Trash2 className="size-3.5 text-destructive" />
-                                  </Button>
-                                </div>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  {/* Add subject button */}
-                  <Button
-                    variant="outline"
-                    className="mt-3 w-full"
-                    onClick={() => openAdd(cls.id)}
-                  >
-                    <Plus className="size-4 mr-1" />
-                    {t('addEntry')}
-                  </Button>
-                </CardContent>
-              )}
-            </Card>
-          );
-        })}
-      </div>
-        </TabsContent>
-
-        <TabsContent value="teamTeaching">
-          <div className="mt-4">
-            <TeamTeachingConfig />
-          </div>
-        </TabsContent>
-
-        <TabsContent value="levelGroups">
-          <div className="mt-4">
-            <LevelGroupConfig />
-          </div>
-        </TabsContent>
-      </Tabs>
-
-      {/* Add / Edit Dialog */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <DialogTitle>{editing ? t('editEntry') : t('addEntry')}</DialogTitle>
-          </DialogHeader>
-          <div className="grid gap-4 py-2">
-            {/* Subject */}
-            <div className="space-y-1.5">
-              <Label>{t('selectSubject')}</Label>
-              <Select
-                value={form.subjectId}
-                onValueChange={(val) => val && setForm({ ...form, subjectId: val })}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue>{findSubject(storeSubjects, form.subjectId)?.name ?? t('selectSubject')}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {storeSubjects.map((s) => (
-                    <SelectItem key={s.id} value={s.id}>
-                      <span
-                        className="inline-block size-2.5 rounded-full mr-1.5"
-                        style={{ backgroundColor: s.color }}
-                      />
-                      {s.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Teachers (multi-select) */}
-            <div className="space-y-1.5">
-              <Label className="flex items-center gap-1.5">
-                {t('teachers')}
-                {form.teacherIds.length > 1 && (
-                  <Badge variant="secondary" className="text-xs font-normal">
-                    <Users className="size-3 mr-0.5" />
-                    {t('teamTeaching')}
-                  </Badge>
+                ))}
+              </div>
+              <p className="text-sm">
+                {form.durations.length === 0 ? (
+                  <span className="text-amber-700">{tj('needLesson')}</span>
+                ) : (
+                  tj('splitTotal', { hours: totalPeriods(form), count: form.durations.length, split: splitLabel(form.durations) })
                 )}
-              </Label>
-
-              {/* Selected teachers badges */}
-              {form.teacherIds.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 mb-2">
-                  {form.teacherIds.map((tid, idx) => {
-                    const teacher = findTeacher(storeTeachers, tid);
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <Label>{tj('room')}</Label>
+              <select
+                className={selectCls}
+                value={form.roomId ? `id:${form.roomId}` : form.roomType ? `type:${form.roomType}` : ''}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setForm({
+                    ...form,
+                    roomId: v.startsWith('id:') ? v.slice(3) : null,
+                    roomType: v.startsWith('type:') ? v.slice(5) : null,
+                  });
+                }}
+              >
+                <option value="">{tj('roomNone')}</option>
+                <optgroup label={tj('roomAnyOfType')}>
+                  {roomTypes.map((type) => (
+                    <option key={type} value={`type:${type}`}>
+                      {tj('roomAny', { type })}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label={tj('roomSpecific')}>
+                  {rooms.map((r) => (
+                    <option key={r.id} value={`id:${r.id}`}>
+                      {r.name}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </div>
+            <div className="space-y-1.5">
+              <Label>{tj('fixedTime')}</Label>
+              <p className="text-xs text-muted-foreground">{tj('fixedTimeHint')}</p>
+              {grid.periods.length === 0 ? (
+                <p className="text-xs text-amber-700">{tj('needBell')}</p>
+              ) : (
+                <div className={lengthKinds.length > 1 ? 'grid grid-cols-1 gap-2 sm:grid-cols-2' : 'grid grid-cols-2 gap-2 sm:grid-cols-3'}>
+                  {Array.from({ length: Math.min(form.durations.length, form.fixedSlots.length + 1) }, (_, i) => {
+                    const f = form.fixedSlots[i];
                     return (
-                      <Badge
-                        key={tid}
-                        variant={idx === 0 ? 'default' : 'secondary'}
-                        className="gap-1 pr-1"
-                      >
-                        {idx === 0 && (
-                          <span className="text-xs opacity-70">{t('primaryTeacher').charAt(0)}.</span>
+                      <div key={i} className="flex gap-1">
+                        <select className={`${selectBase} min-w-0 flex-1`} value={f ? `${f.day}-${f.period}` : ''} onChange={(e) => setFixed(i, e.target.value)}>
+                          <option value="">{tj('notFixed')}</option>
+                          {Array.from({ length: grid.days }, (_, d) =>
+                            grid.periods.map((p, pi) => (
+                              <option key={`${d}-${pi}`} value={`${d}-${pi}`}>
+                                {td(DAY_KEYS[d])} · {p.label}
+                              </option>
+                            ))
+                          )}
+                        </select>
+                        {f && lengthKinds.length > 1 && (
+                          <select
+                            className={`${selectBase} w-24 shrink-0`} value={f.duration} title={tj('duration')}
+                            onChange={(e) => setFixedLength(i, Number(e.target.value))}
+                          >
+                            {lengthKinds.map((d) => (
+                              <option key={d} value={d} disabled={d !== f.duration && spare(d, i) <= 0}>
+                                {tj('periodsN', { n: d })}
+                              </option>
+                            ))}
+                          </select>
                         )}
-                        {teacher?.name ?? tid}
-                        <button
-                          type="button"
-                          className="ml-0.5 rounded-full hover:bg-black/10 p-0.5"
-                          onClick={() => removeTeacher(tid)}
-                        >
-                          <X className="size-3" />
-                        </button>
-                      </Badge>
+                      </div>
                     );
                   })}
                 </div>
               )}
-
-              {/* Add teacher dropdown */}
-              <Select
-                value=""
-                onValueChange={(val) => val && addTeacher(val)}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue>{t('addTeacher')}...</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {availableTeachers.map((te) => (
-                    <SelectItem key={te.id} value={te.id}>
-                      {te.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {grid.periods.length > 0 && form.durations.length > 0 && form.fixedSlots.length >= form.durations.length && (
+                <p className="text-xs text-muted-foreground">
+                  {tj('fixedAllUsed', { n: form.durations.length })}{' '}
+                  {form.durations.length < MAX_LESSONS && (
+                    <button
+                      type="button" className="font-medium text-indigo-600 hover:underline"
+                      onClick={() => setCount(usualLength, countOf(usualLength) + 1)}
+                    >
+                      {tj('fixedAddLesson', { n: usualLength })}
+                    </button>
+                  )}
+                </p>
+              )}
             </div>
-
-            {/* Hours + Duration row */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label>{t('hoursPerWeek')}</Label>
-                <Input
-                  type="number"
-                  min={1}
-                  max={10}
-                  value={form.hoursPerWeek}
-                  onChange={(e) =>
-                    setForm({ ...form, hoursPerWeek: Number(e.target.value) })
-                  }
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label>{t('lessonDuration')}</Label>
-                <Select
-                  value={form.lessonDuration}
-                  onValueChange={(val) =>
-                    setForm({ ...form, lessonDuration: val as '1' | '2' })
-                  }
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue>{form.lessonDuration === '1' ? t('singlePeriod') : t('doublePeriod')}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="1">{t('singlePeriod')}</SelectItem>
-                    <SelectItem value="2">{t('doublePeriod')}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            {/* Preferred room */}
-            <div className="space-y-1.5">
-              <Label>{t('preferredRoom')}</Label>
-              <Select
-                value={form.preferredRoom || '__none__'}
-                onValueChange={(val) =>
-                  setForm({ ...form, preferredRoom: !val || val === '__none__' ? '' : val })
-                }
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue>{form.preferredRoom ? (findRoom(storeRooms, form.preferredRoom)?.name ?? '—') : t('preferredRoom')}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__none__">—</SelectItem>
-                  {storeRooms.map((r) => (
-                    <SelectItem key={r.id} value={r.id}>
-                      {r.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            {formError && <p className="text-sm text-red-600">{formError}</p>}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>
+            <Button variant="outline" onClick={() => setOpen(false)}>
               {tc('cancel')}
             </Button>
-            <Button
-              onClick={handleSave}
-              disabled={!form.subjectId || form.teacherIds.length === 0}
-            >
-              {tc('save')}
+            <Button onClick={save} disabled={saving}>
+              {saving ? tc('loading') : tc('save')}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirm */}
       <ConfirmDialog
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
+        open={mergeOpen}
+        onOpenChange={setMergeOpen}
+        title={tj('mergeButton')}
+        description={tj('mergeConfirm', { rows: mergeRows, groups: mergePlans.length })}
+        onConfirm={merge}
+        variant="default"
+      />
+      <ConfirmDialog
+        open={deleteId !== null}
+        onOpenChange={(o) => !o && setDeleteId(null)}
         title={tc('delete')}
-        description={t('deleteConfirm')}
-        onConfirm={handleDelete}
+        description={tj('deleteActivityConfirm')}
+        onConfirm={remove}
       />
     </div>
   );

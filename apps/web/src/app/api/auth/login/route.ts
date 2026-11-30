@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
 import { signToken } from '@/lib/jwt';
+import { describeUser } from '@/lib/auth-server';
 
 export async function POST(request: NextRequest) {
   try {
@@ -21,10 +22,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'wrongPassword' }, { status: 401 });
     }
 
+    const account = describeUser(user);
+    if (account.status === 'blocked') {
+      return NextResponse.json({ error: 'blocked' }, { status: 403 });
+    }
+
     const token = await signToken(user.id);
 
     const response = NextResponse.json({
-      user: { id: user.id, email: user.email, schoolName: user.schoolName, role: user.role, createdAt: user.createdAt },
+      user: account,
     });
 
     response.cookies.set('jetschedule_token', token, {

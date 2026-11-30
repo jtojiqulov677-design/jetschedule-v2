@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getAuthUser } from '@/lib/auth-server';
 
 const GEMINI_API_URL =
   'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent';
@@ -16,8 +17,14 @@ Sen quyidagi vazifalarda yordam bera olasan:
 Javoblaringda jadvallar, ro'yxatlar va emoji ishlatib, tushunarli qilib yoz.`;
 
 export async function POST(request: NextRequest) {
+  const user = await getAuthUser(request);
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
   try {
     const { message, context } = await request.json();
+    if (typeof message !== 'string' || !message.trim() || message.length > 4000) {
+      return NextResponse.json({ error: 'Invalid message' }, { status: 400 });
+    }
 
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
@@ -123,12 +130,6 @@ function getOfflineResponse(message: string): string {
   
   if (msg.includes('o\'qituvchi') || msg.includes('ustoz')) {
     return `👨‍🏫 **O'qituvchilar bo'yicha:**
-
-📊 Maktabda 19 nafar pedagog faoliyat yuritmoqda:
-- 7 nafar oliy toifali
-- 3 nafar birinchi toifali
-- 4 nafar ikkinchi toifali
-- 6 nafar sertifikatga ega
 
 💡 O'qituvchilar yuklanmasini "Tahlil" sahifasidan ko'rishingiz mumkin.
 🔄 Band kunlarni "Cheklovlar" sahifasidan belgilang.`;
