@@ -1,4 +1,3 @@
-import { Pool } from '@neondatabase/serverless';
 import { PrismaNeon } from '@prisma/adapter-neon';
 import { PrismaClient } from '@prisma/client';
 
@@ -14,10 +13,9 @@ function createPrismaClient() {
 
   // The Neon WebSocket adapter only works against Neon. Any other Postgres
   // (Supabase, local Docker, a VPS) uses Prisma's normal TCP connection.
+  // (@prisma/adapter-neon 6.x takes the connection settings and opens the pool itself.)
   if (dbUrl.includes('.neon.tech')) {
-    const pool = new Pool({ connectionString: dbUrl });
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const adapter = new PrismaNeon(pool as any);
+    const adapter = new PrismaNeon({ connectionString: dbUrl });
     return new PrismaClient({ adapter });
   }
 
