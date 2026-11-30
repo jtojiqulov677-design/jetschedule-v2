@@ -45,7 +45,7 @@ export function MobileSidebar({ locale }: { locale: string }) {
 
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
-      <div className="flex h-16 items-center px-4 gap-2 border-b">
+      <div className="flex h-16 shrink-0 items-center px-4 gap-3 border-b">
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white font-bold text-sm">
           JS
         </div>
@@ -54,7 +54,7 @@ export function MobileSidebar({ locale }: { locale: string }) {
         </span>
       </div>
 
-      <ScrollArea className="flex-1 py-2">
+      <ScrollArea className="min-h-0 flex-1 py-2">
         <nav className="flex flex-col gap-1 px-2">
           {items.map(({ key, href, icon: Icon }) => {
             const fullHref = `/${locale}${href}`;
@@ -78,7 +78,7 @@ export function MobileSidebar({ locale }: { locale: string }) {
         </nav>
       </ScrollArea>
 
-      <Separator />
+      <Separator className="shrink-0" />
     </div>
   );
 }
