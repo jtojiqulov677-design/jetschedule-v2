@@ -7,6 +7,7 @@ import { SchoolProfileTab } from '@/components/settings/SchoolProfileTab';
 import { BellScheduleTab } from '@/components/settings/BellScheduleTab';
 import { PrintFormatTab } from '@/components/settings/PrintFormatTab';
 import { SecurityTab } from '@/components/settings/SecurityTab';
+import { DataTransferTab } from '@/components/settings/DataTransferTab';
 
 export default function SettingsPage() {
   const t = useTranslations('settings');
@@ -25,6 +26,7 @@ export default function SettingsPage() {
           <TabsTrigger value="bell-schedule">{t('bellSchedule')}</TabsTrigger>
           <TabsTrigger value="print-format">{tj('printFormat')}</TabsTrigger>
           <TabsTrigger value="security">{tj('security')}</TabsTrigger>
+          <TabsTrigger value="data">{tj('dataTab')}</TabsTrigger>
         </TabsList>
         <TabsContent value="school-profile">
           <SchoolProfileTab />
@@ -37,6 +39,9 @@ export default function SettingsPage() {
         </TabsContent>
         <TabsContent value="security">
           <SecurityTab />
+        </TabsContent>
+        <TabsContent value="data">
+          <DataTransferTab />
         </TabsContent>
       </Tabs>
     </div>
