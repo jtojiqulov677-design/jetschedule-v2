@@ -17,7 +17,16 @@ export function AccessGate({ children, locale }: { children: React.ReactNode; lo
   const router = useRouter();
   const [checking, setChecking] = React.useState(false);
 
-  if (isLoading || !user || user.status === 'active') return <>{children}</>;
+  // Until the account is known, nothing of the app is shown: an account that
+  // is still waiting must not see the app flash up before this screen.
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center" aria-busy="true">
+        <div className="size-8 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
+      </div>
+    );
+  }
+  if (!user || user.status === 'active') return <>{children}</>;
 
   const blocked = user.status === 'blocked';
   const Icon = blocked ? ShieldOff : Clock;
